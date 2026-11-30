@@ -53,9 +53,6 @@ export class HelperCardMovement {
             this.dispatch();
         }
     }
-    isPaused() {
-        return this.paused;
-    }
     isRunning() {
         return this.running;
     }

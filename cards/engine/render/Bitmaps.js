@@ -91,14 +91,10 @@ export class Bitmaps {
     get(file) {
         return this.images.get(file);
     }
-    isLoaded(file) {
-        return this.images.has(file);
-    }
     /** Loads every sheet the app can need, so theme switching never stutters. */
     async preloadAll() {
         const files = [
             'backgrounds_cards',
-            'backgrounds_menu',
             'backgrounds_stacks',
             'card_previews',
             ...Object.values(CARD_THEME_FILES),
@@ -232,23 +228,6 @@ export class Bitmaps {
     }
     // ------------------------------------------------------------- previews
     /**
-     * Cell of a card-theme preview. Port of `Bitmaps.getCardPreview(posX, posY)`.
-     * The sheet is 10 x 2 of 266x200 cells.
-     */
-    getCardPreviewCell(posX, posY) {
-        const key = `preview:${posX}:${posY}`;
-        const cached = this.cells.get(key);
-        if (cached) {
-            return cached;
-        }
-        const image = this.images.get('card_previews');
-        const w = image ? Math.floor(image.naturalWidth / (NUM_CARD_THEMES * 2)) : 266;
-        const h = image ? Math.floor(image.naturalHeight / 2) : 200;
-        const cell = { sx: posX * w, sy: posY * h, sw: w, sh: h };
-        this.cells.set(key, cell);
-        return cell;
-    }
-    /**
      * The single King preview shown next to the theme preference.
      * Port of `Bitmaps.getCardPreview2(posX, posY)` — it doubles the x index to skip to the
      * King half of each theme cell.
@@ -267,26 +246,4 @@ export class Bitmaps {
         this.cells.set(key, cell);
         return cell;
     }
-    /**
-     * Menu tile image. Port of `Bitmaps.getMenu(index)` — the sheet is 6 x 4 cells.
-     * The index is the game's position in `LoadGame.loadAllGames()`; see `MENU_INDEX`.
-     */
-    getMenuCell(index) {
-        const posX = index % 6;
-        const posY = Math.floor(index / 6);
-        const image = this.images.get('backgrounds_menu');
-        const w = image ? Math.floor(image.naturalWidth / 6) : 333;
-        const h = image ? Math.floor(image.naturalHeight / 4) : 275;
-        return { sx: posX * w, sy: posY * h, sw: w, sh: h };
-    }
 }
-/*
- * Menu-tile indices in `LoadGame.loadAllGames()`. `backgrounds_menu.png` is a 6 x 4 sheet
- * and the Android loader appends the games in alphabetical order, so the index is simply
- * the game's position in that list. Only the two games this build ships are listed; the
- * other sixteen cells are deliberately left unreferenced.
- */
-export const MENU_INDEX = {
-    Klondike: 8,
-    Pyramid: 12,
-};

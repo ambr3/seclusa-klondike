@@ -75,7 +75,6 @@ export const SPADE = 3;
 export const DIAMOND = 4;
 
 export const VIEWPORT = { width: 400, height: 800, isLandscape: false };
-export const WIDE = { width: 800, height: 400, isLandscape: true };
 
 // The suites that construct a GameManager build a real `Sounds`, which resolves its files
 // against `shared.assetBase`. Left at its './' default it would look for sounds under

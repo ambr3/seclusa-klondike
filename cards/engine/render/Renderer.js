@@ -63,10 +63,6 @@ export class Renderer {
     getHeight() {
         return this.height;
     }
-    clear() {
-        this.ctx.setTransform(1, 0, 0, 1, 0, 0);
-        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    }
     /**
      * Full board repaint. Called every animation frame; cheap because the whole board is at
      * most 68 sprites.
@@ -91,7 +87,7 @@ export class Renderer {
         ctx.save();
         ctx.globalAlpha = 0.53;
         ctx.fillStyle = theme.textColor;
-        roundRect(ctx, highlight.x, highlight.y, highlight.width, highlight.height, 10);
+        roundRectPath(ctx, highlight.x, highlight.y, highlight.width, highlight.height, 10);
         ctx.fill();
         ctx.restore();
     }
@@ -190,9 +186,6 @@ function roundRectPath(ctx, x, y, w, h, r) {
     ctx.lineTo(x, y + radius);
     ctx.quadraticCurveTo(x, y, x + radius, y);
     ctx.closePath();
-}
-function roundRect(ctx, x, y, w, h, r) {
-    roundRectPath(ctx, x, y, w, h, r);
 }
 /**
  * Draws a sprite with an Android-style `colorFilter` applied.

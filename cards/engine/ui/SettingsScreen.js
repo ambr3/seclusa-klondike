@@ -35,7 +35,7 @@
 import { shared } from '../game/SharedData.js';
 import { Preferences } from '../game/Preferences.js';
 import * as DifficultyPolicy from '../game/DifficultyPolicy.js';
-import { BACKGRADIENT_NAMES, TEXT_COLORS, argbToCss, resolveIsDark, } from './theme.js';
+import { BACKGRADIENT_NAMES, TEXT_COLORS, argbToCss } from './theme.js';
 import { el, button } from './dom.js';
 import { strings } from './strings.js';
 import { openPillDialog, showToast } from './Dialogs.js';
@@ -90,7 +90,6 @@ export class SettingsScreen {
                     {
                         kind: 'choice',
                         key: 'draw',
-                        games: ['Klondike'],
                         title: strings.settings_klondike_draw,
                         summary: strings.settings_klondike_draw_summary,
                         options: [
@@ -104,7 +103,6 @@ export class SettingsScreen {
                     {
                         kind: 'toggle',
                         key: 'limitedRecycles',
-                        games: ['Klondike'],
                         title: strings.settings_limit_number_of_recycles,
                         summary: strings.settings_limit_number_of_recycles_text,
                         get: () => p.getSavedKlondikeLimitedRecycles(),
@@ -116,7 +114,6 @@ export class SettingsScreen {
                     {
                         kind: 'choice',
                         key: 'recycles',
-                        games: ['Klondike'],
                         title: strings.settings_number_of_recycles,
                         summary: '',
                         enabledWhen: () => p.getSavedKlondikeLimitedRecycles(),
@@ -124,57 +121,6 @@ export class SettingsScreen {
                         options: [0, 1, 2, 3, 4, 5].map((n) => ({ label: String(n), value: String(n) })),
                         get: () => String(p.getSavedNumberOfRecycles('pref_key_klondike_number_of_recycles', '3')),
                         set: (v) => p.saveNumberOfRecycles('pref_key_klondike_number_of_recycles', v),
-                        restart: true,
-                    },
-                    /*
-                     * PORT: Pyramid's rows, from `res/xml/pref_pyramid.xml`. Filtered by
-                     * the loaded game. Win-condition labels already state the rule.
-                     */
-                    {
-                        kind: 'choice',
-                        key: 'pyramidDifficulty',
-                        games: ['Pyramid'],
-                        title: strings.settings_pyramid_difficulty,
-                        summary: '',
-                        options: [
-                            { label: strings.settings_pyramid_difficulty_1, value: '1' },
-                            { label: strings.settings_pyramid_difficulty_2, value: '2' },
-                        ],
-                        get: () => p.getSavedPyramidDifficulty(),
-                        set: (v) => p.savePyramidDifficulty(v),
-                    },
-                    {
-                        kind: 'toggle',
-                        key: 'pyramidAutoMove',
-                        games: ['Pyramid'],
-                        title: strings.settings_auto_move_title,
-                        summary: strings.settings_pyramid_auto_move_text,
-                        get: () => p.getSavedPyramidAutoMove(),
-                        set: (v) => p.savePyramidAutoMove(v),
-                    },
-                    {
-                        kind: 'toggle',
-                        key: 'pyramidLimitedRecycles',
-                        games: ['Pyramid'],
-                        title: strings.settings_limit_number_of_recycles,
-                        summary: strings.settings_limit_number_of_recycles_text,
-                        get: () => p.getSavedPyramidLimitedRecycles(),
-                        set: (v) => {
-                            p.savePyramidLimitedRecycles(v);
-                            shared.gameLogic?.toggleRecycles(v);
-                        },
-                    },
-                    {
-                        kind: 'choice',
-                        key: 'pyramidRecycles',
-                        games: ['Pyramid'],
-                        title: strings.settings_number_of_recycles,
-                        summary: '',
-                        enabledWhen: () => p.getSavedPyramidLimitedRecycles(),
-                        whyNot: strings.settings_needs_limited_recycles,
-                        options: [0, 1, 2, 3, 4, 5].map((n) => ({ label: String(n), value: String(n) })),
-                        get: () => String(p.getSavedNumberOfRecycles('pref_key_pyramid_number_of_recycles', '2')),
-                        set: (v) => p.saveNumberOfRecycles('pref_key_pyramid_number_of_recycles', v),
                         restart: true,
                     },
                     {
@@ -422,16 +368,13 @@ export class SettingsScreen {
         ];
     }
     /**
-     * Renders every group on one page. Rows that name a `games` list are only shown for
-     * the loaded game (Klondike vs Pyramid).
+     * Renders every group on one page.
      */
     render() {
         this.detail.innerHTML = '';
         this.titleNode.textContent = strings.title_activity_settings;
-        const game = Preferences.getGameId();
         for (const section of this.sections()) {
-            const rows = section.rows.filter((row) => !row.games || row.games.includes(game));
-            if (rows.length === 0) {
+            if (section.rows.length === 0) {
                 continue;
             }
             const heading = el('div', 'pref-category');
@@ -440,7 +383,7 @@ export class SettingsScreen {
                 heading.appendChild(el('div', 'pref-category-desc', section.description));
             }
             const card = el('div', 'pref-card');
-            for (const row of rows) {
+            for (const row of section.rows) {
                 card.appendChild(this.renderRow(row));
             }
             this.detail.append(heading, card);
@@ -499,17 +442,12 @@ export class SettingsScreen {
             case 'action':
                 node.addEventListener('click', () => row.onOpen());
                 break;
-            case 'info':
-                node.addEventListener('click', () => undefined);
-                break;
         }
         return node;
     }
     showChoice(row) {
-        const current = row.get();
         const options = row.options.map((o) => ({
             label: o.label,
-            selected: String(o.value) === String(current),
             onClick: () => {
                 row.set(String(o.value));
                 this.afterChange(row.restart === true);
@@ -525,12 +463,7 @@ export class SettingsScreen {
         this.render();
         this.host.onChanged();
         if (restart && shared.gameLogic != null) {
-            showToastText(
-                strings.settings_restart_game.replace(
-                    '%s',
-                    Preferences.getGameId() === 'Pyramid' ? strings.games_Pyramid : strings.games_Klondike,
-                ),
-            );
+            showToast(strings.settings_restart_game.replace('%s', strings.games_Klondike));
         }
     }
     // ------------------------------------------------------------ dialog ports
@@ -897,10 +830,4 @@ export class SettingsScreen {
     destroy() {
         this.root.remove();
     }
-    isDark() {
-        return resolveIsDark(this.prefs.getSavedNightMode());
-    }
-}
-function showToastText(text) {
-    showToast(text);
 }

@@ -24,42 +24,6 @@
  * annotations are dropped; naming, structure, comments and behaviour are
  * unchanged. The GPL-3.0 notice above must survive every further copy.
 */
-const LIGHT = {
-    primary: '#8B5000',
-    onPrimary: '#FFFFFF',
-    primaryContainer: '#FFDCC2',
-    onPrimaryContainer: '#2C1500',
-    secondary: '#77574B',
-    onSecondary: '#FFFFFF',
-    secondaryContainer: '#FFDCC2',
-    onSecondaryContainer: '#2C1500',
-    tertiary: '#6C5D2F',
-    onTertiary: '#FFFFFF',
-    tertiaryContainer: '#F5E1A7',
-    onTertiaryContainer: '#241A00',
-    inversePrimary: '#FFB77D',
-    gameSelectBackground: '#BF360C',
-    gameSelectBackgroundEnd: '#7E2202',
-    colorDrawerSelected: '#FFE0B2',
-};
-const DARK = {
-    primary: '#E8A872',
-    onPrimary: '#412300',
-    primaryContainer: '#5C3A1A',
-    onPrimaryContainer: '#FFDCC2',
-    secondary: '#D4B5A6',
-    onSecondary: '#3C2A21',
-    secondaryContainer: '#4E3B32',
-    onSecondaryContainer: '#F5DFD3',
-    tertiary: '#C8B887',
-    onTertiary: '#342B0A',
-    tertiaryContainer: '#463F22',
-    onTertiaryContainer: '#E6D8A6',
-    inversePrimary: '#8B5000',
-    gameSelectBackground: '#14532D',
-    gameSelectBackgroundEnd: '#0B3B1E',
-    colorDrawerSelected: '#5C3A1A',
-};
 /** Playfield background gradients, from `res/drawable/background_color_*.xml`. */
 const BACKGRADIENTS = {
     1: ['#849CF4', '#3F62E4', '#284FDD'], // blue

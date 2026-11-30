@@ -41,28 +41,17 @@ import { Preferences } from './game/Preferences.js';
 import { Bitmaps } from './render/Bitmaps.js';
 import { applyTheme, onSystemThemeChange } from './ui/theme.js';
 import { GameManager } from './ui/GameManager.js';
-import { GameSelector } from './ui/GameSelector.js';
 import { SettingsScreen } from './ui/SettingsScreen.js';
 import { StatisticsScreen } from './ui/StatisticsScreen.js';
-import { AboutScreen } from './ui/AboutScreen.js';
 import { ManualScreen } from './ui/ManualScreen.js';
 import { closeDialog } from './ui/Dialogs.js';
 
 const mount = document.getElementById('app');
 
-/*
- * PORT: the Android app resolves the game from an id string in `LoadGame.loadClass()`.
- * Here each game folder imports its own class and hands it to `start()`, and the list
- * below is the order the selector and the saved-game index use. Only the two games this
- * build ships are present; the other sixteen are deliberately not referenced.
- */
-const GAME_LIST = [{ id: 'Klondike' }];
-
 let bitmaps = null;
 
 let currentScreen = null;
 let gameManager = null;
-let gameSelector = null;
 let overlayScreen = null;
 let overlayName = null;
 
@@ -72,10 +61,6 @@ function destroyScreen() {
         gameManager.destroy();
         gameManager = null;
     }
-    if (gameSelector) {
-        gameSelector.destroy();
-        gameSelector = null;
-    }
     if (overlayScreen) {
         overlayScreen.destroy();
         overlayScreen = null;
@@ -84,71 +69,18 @@ function destroyScreen() {
     mount.innerHTML = '';
 }
 
-/**
- * Shows the game selection screen.
- *
- * `resumeLastGame` mirrors `GameSelector.onCreate()`: on a cold start (and only then) the
- * Android app jumps straight back into the last played game unless the player turned that
- * off. Returning to the menu *from inside a game* must always show the menu, otherwise the
- * "Menu" button in the game would appear to do nothing.
- */
-function showSelector(resumeLastGame = false) {
-    destroyScreen();
-    currentScreen = 'selector';
-
-    const prefs = new Preferences();
-    prefs.saveCurrentGame(-1);
-
-    if (resumeLastGame && !prefs.getSavedStartWithMenu()) {
-        const lastPlayed = prefs.getSavedLastPlayedGame();
-        if (lastPlayed !== -1 && GAME_LIST[lastPlayed]) {
-            showGame(GAME_LIST[lastPlayed].id);
-            return;
-        }
-    }
-
-    gameSelector = new GameSelector(mount, bitmaps, {
-        startGame: (id) => showGame(id),
-        openSettings: () => showSettings(),
-        openManual: () => showManual(),
-        openAbout: () => showAbout(),
-    });
-}
-
-/**
- * Exits to the Seclusa Games launcher.
- *
- * Inside the launcher this game runs in an iframe, and a frame may not navigate its
- * opener — `window.top.location` is blocked and would throw. So the frame posts a
- * message instead and the launcher owns the navigation (see shell.js).
- *
- * When the file is opened directly, with no launcher above it, there is nothing to post
- * to and the inner selector is the only sensible destination.
- */
-function exitToLauncher() {
-    if (window.parent === window) {
-        showSelector();
-        return;
-    }
-    window.parent.postMessage({ type: 'seclusa:exit-to-launcher' }, window.location.origin);
-}
-
 function showGame(gameId) {
     destroyScreen();
     currentScreen = 'game';
 
-    const entry = GAME_LIST.findIndex((g) => g.id === gameId);
     const prefs = new Preferences();
-    prefs.saveCurrentGame(entry);
-    prefs.saveLastPlayedGame(entry);
+    prefs.saveCurrentGame(0);
     // PORT: select the per-game localStorage namespace before anything reads a game value.
     Preferences.setGameId(gameId);
-    // One game per iframe: stop Klondike/Pyramid customization leaking through the
-    // shared keys. Seeds each game's store from those shared values once.
+    // Seed this game's per-game store from any legacy shared keys once.
     prefs.ensureSettingsOnlyForThisGame();
 
     gameManager = new GameManager(mount, bitmaps, {
-        exitToMenu: () => exitToLauncher(),
         openStatistics: () => showStatistics(),
         openSettings: () => showSettings(),
         openManual: () => showManual(),
@@ -194,15 +126,6 @@ function showStatistics() {
     }
     overlayScreen = new StatisticsScreen(mount, { close: () => closeOverlay() });
     overlayName = 'statistics';
-}
-
-function showAbout() {
-    if (overlayName === 'about') {
-        return;
-    }
-    closeDialog();
-    overlayScreen = new AboutScreen(mount, { close: () => closeOverlay() });
-    overlayName = 'about';
 }
 
 function showManual() {
@@ -260,8 +183,6 @@ function onResize() {
 
             if (currentScreen === 'game') {
                 gameManager?.updateGameLayout();
-            } else if (currentScreen === 'selector') {
-                gameSelector?.onResize();
             }
         }
     });
@@ -269,22 +190,6 @@ function onResize() {
 
 window.addEventListener('resize', onResize);
 window.addEventListener('orientationchange', onResize);
-
-/*
- * Launcher fullscreen lives on the parent document. It posts this so the board
- * re-lays even when the iframe's own resize is late or missing.
- */
-window.addEventListener('message', (event) => {
-    if (event.origin !== window.location.origin) {
-        return;
-    }
-    if (!event.data || event.data.type !== 'seclusa:viewport-changed') {
-        return;
-    }
-    lastWidth = 0;
-    lastHeight = 0;
-    onResize();
-});
 
 document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
@@ -345,18 +250,7 @@ function boot(GameClass, assetBase, gameId) {
         });
     }
 
-    /*
-     * Straight into the game.
-     *
-     * The Android app opened on a game selector, and showSelector() above still builds
-     * one — but that screen is the launcher's job now. Showing it here too meant tapping
-     * Klondike in Seclusa Games opened a *second* menu listing Klondike and Pyramid, so
-     * it took two taps to start the thing the player had already chosen.
-     *
-     * showSelector stays reachable for the in-game Menu button when this file is opened
-     * directly, outside the launcher.
-     */
-    showGame(gameId || GAME_LIST[0].id);
+    showGame(gameId || 'Klondike');
 }
 
-export { boot, GAME_LIST };
+export { boot };

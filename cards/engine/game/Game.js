@@ -25,7 +25,6 @@
  */
 import { shared, min } from './SharedData.js';
 import { Card } from './Card.js';
-import { SpacingDirection } from './Stack.js';
 import { Sounds } from './Sounds.js';
 export var testMode;
 (function (testMode) {
@@ -49,8 +48,6 @@ export class Game {
     /** Stack not visible on screen, used to remove cards from a game. */
     offScreenStack;
     cardDrawablesOrder = [1, 2, 3, 4];
-    directions = null;
-    directionBorders = null;
     discardStackIDs = [-1];
     mainStackIDs = [-1];
     hasLimitedRecyclesFlag = false;
@@ -64,9 +61,6 @@ export class Game {
     lastFoundationID = -1;
     recycleCounter = 0;
     totalRecycles = 0;
-    textViewColor = 0;
-    hasArrowFlag = false;
-    singleTapEnabled = false;
     bonusEnabled = true;
     pointsInDollar = false;
     hideRecycleCounterFlag = false;
@@ -120,10 +114,6 @@ export class Game {
     processScore(_currentScore) {
         return true;
     }
-    /** Reset additional statistics data, if any. */
-    deleteAdditionalStatisticsData() {
-        /* nothing by default */
-    }
     /** Called when starting a new game, or when a game is won. */
     onGameEnd() {
         /* nothing by default */
@@ -140,12 +130,6 @@ export class Game {
     /** If the game needs to execute code after every card movement. */
     testAfterMove() {
         /* nothing by default */
-    }
-    textViewSetColor(color) {
-        this.textViewColor = color;
-    }
-    getTextViewColor() {
-        return this.textViewColor;
     }
     // ----------------------------------------------------------- double tapping
     /** Called to test where the given card can be moved to. */
@@ -216,45 +200,6 @@ export class Game {
         return false;
     }
     // --------------------------------------------------------------- protected
-    /**
-     * Tests card from startPos to stack top if the cards are in the right order.
-     * Port of `Game.testCardsUpToTop(Stack, int, testMode)`.
-     */
-    testCardsUpToTop(stack, startPos, mode) {
-        for (let i = startPos; i < stack.getSize() - 1; i++) {
-            const bottomCard = stack.getCard(i);
-            const upperCard = stack.getCard(i + 1);
-            if (!bottomCard.isUp() || !upperCard.isUp()) {
-                return false;
-            }
-            switch (mode) {
-                case testMode.ALTERNATING_COLOR:
-                    if (bottomCard.getColor() % 2 === upperCard.getColor() % 2 ||
-                        bottomCard.getValue() !== upperCard.getValue() + 1) {
-                        return false;
-                    }
-                    break;
-                case testMode.SAME_COLOR:
-                    if (bottomCard.getColor() % 2 !== upperCard.getColor() % 2 ||
-                        bottomCard.getValue() !== upperCard.getValue() + 1) {
-                        return false;
-                    }
-                    break;
-                case testMode.SAME_FAMILY:
-                    if (bottomCard.getColor() !== upperCard.getColor() ||
-                        bottomCard.getValue() !== upperCard.getValue() + 1) {
-                        return false;
-                    }
-                    break;
-                case testMode.DOESNT_MATTER:
-                    if (bottomCard.getValue() !== upperCard.getValue() + 1) {
-                        return false;
-                    }
-                    break;
-            }
-        }
-        return true;
-    }
     /** Sets the number of limited recycles for this game. -1 disables them. */
     setLimitedRecycles(number) {
         if (number >= 0) {
@@ -331,10 +276,6 @@ export class Game {
     setUpHorizontalSpacing(layout, numberOfCards, divider) {
         return min(Card.width / 2, (layout.width - numberOfCards * Card.width) / divider);
     }
-    /** Port of `Game.setUpVerticalSpacing(...)`. */
-    setUpVerticalSpacing(layout, numberOfCards, divider) {
-        return min(Card.width / 2, (layout.height - numberOfCards * Card.height) / divider);
-    }
     setNumberOfDecks(number) {
         shared.cards = new Array(52 * number);
         shared.gameLogic.randomCards = new Array(shared.cards.length);
@@ -360,46 +301,6 @@ export class Game {
         this.firstDiscardStackID = IDs[0];
         this.hasDiscardStacks = true;
     }
-    setDealFromID(id) {
-        this.dealFromID = id;
-    }
-    disableMainStack() {
-        this.mainStackIDs = [-1];
-        this.hasMainStacks = false;
-    }
-    /** Sets the direction in which the cards on a stack are stacked. */
-    setDirections(...newDirections) {
-        this.directions = newDirections.map((d) => {
-            switch (d) {
-                case 1:
-                    return SpacingDirection.DOWN;
-                case 2:
-                    return SpacingDirection.UP;
-                case 3:
-                    return SpacingDirection.LEFT;
-                case 4:
-                    return SpacingDirection.RIGHT;
-                case 0:
-                default:
-                    return SpacingDirection.NONE;
-            }
-        });
-    }
-    setDirectionBorders(...stackIDs) {
-        this.directionBorders = stackIDs;
-    }
-    /** Sets the background of a stack to an arrow (left-handed mode reverses it). */
-    setArrow(stack) {
-        this.hasArrowFlag = true;
-        stack.setArrow('LEFT');
-    }
-    /** Sets the card families (1..4) used for this game. */
-    setCardFamilies(p1, p2, p3, p4) {
-        if (p1 < 1 || p2 < 1 || p3 < 1 || p4 < 1 || p1 > 4 || p2 > 4 || p3 > 4 || p4 > 4) {
-            throw new Error('Card families can be between 1 and 4');
-        }
-        this.cardDrawablesOrder = [p1, p2, p3, p4];
-    }
     /**
      * Tests if the given card is above the same card as the top card on the other stack.
      * Port of `Game.sameCardOnOtherStack(Card, Stack, testMode2)`.
@@ -421,106 +322,11 @@ export class Game {
         }
         return false;
     }
-    /** True if the same card was moved from `destination` very recently (hint anti-loop). */
-    movementDoneRecently(card, destination) {
-        const entries = shared.recordList.entries;
-        for (let i = entries.length - 1; i >= entries.length - 5 && i >= 0; i--) {
-            const entry = entries[i];
-            for (let j = 0; j < entry.currentCards.length; j++) {
-                if (card === entry.currentCards[j] && destination === entry.currentOrigins[j]) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-    /**
-     * Applies the direction borders set using `setDirectionBorders()`.
-     * Port of `Game.applyDirectionBorders(RelativeLayout)`.
-     */
+    /** Applies the playfield borders to every stack. */
     applyDirectionBorders(layout) {
-        if (this.directionBorders != null) {
-            for (let i = 0; i < this.directionBorders.length; i++) {
-                if (this.directionBorders[i] !== -1) {
-                    shared.stacks[i].setSpacingMax(this.directionBorders[i]);
-                }
-                else {
-                    shared.stacks[i].setSpacingMaxToLayout(layout.width, layout.height);
-                }
-            }
+        for (const stack of shared.stacks) {
+            stack.setSpacingMaxToLayout(layout.width, layout.height);
         }
-        else {
-            for (const stack of shared.stacks) {
-                stack.setSpacingMaxToLayout(layout.width, layout.height);
-            }
-        }
-    }
-    /**
-     * If no card could be found, try to move the longest correct sequence from the stacks to
-     * an empty one. Port of `Game.findBestSequenceToMoveToEmptyStack(testMode)`.
-     */
-    findBestSequenceToMoveToEmptyStack(mode) {
-        let cardToMove = null;
-        let sequenceLength = 0;
-        let emptyStack = null;
-        const lastTableau = this.getLastTableauId();
-        if (lastTableau < 0) {
-            return null;
-        }
-        for (let i = 0; i <= lastTableau; i++) {
-            if (shared.stacks[i].isEmpty()) {
-                emptyStack = shared.stacks[i];
-            }
-        }
-        if (emptyStack === null) {
-            return null;
-        }
-        for (let i = 0; i <= lastTableau; i++) {
-            const sourceStack = shared.stacks[i];
-            if (sourceStack.isEmpty()) {
-                continue;
-            }
-            const firstUpCardPos = sourceStack.getFirstUpCardPos();
-            if (firstUpCardPos === -1) {
-                continue;
-            }
-            for (let j = firstUpCardPos; j < sourceStack.getSize(); j++) {
-                if (this.testCardsUpToTop(sourceStack, j, mode)) {
-                    const card = sourceStack.getCard(j);
-                    if (j !== 0 && this.cardTest(emptyStack, card)) {
-                        const length = sourceStack.getSize() - j;
-                        if (length > sequenceLength) {
-                            cardToMove = card;
-                            sequenceLength = length;
-                        }
-                    }
-                    break;
-                }
-            }
-        }
-        if (cardToMove !== null && !this.movementDoneRecently(cardToMove, emptyStack)) {
-            return { card: cardToMove, stack: emptyStack };
-        }
-        return null;
-    }
-    /** Formula courtesy of matejx, used by the games that need power-move maths. */
-    getPowerMoveCount(cellIDs, stackIDs, movingToEmptyStack) {
-        let numberOfFreeCells = 0;
-        let numberOfFreeTableauStacks = 0;
-        for (const id of cellIDs) {
-            if (shared.stacks[id].isEmpty()) {
-                numberOfFreeCells++;
-            }
-        }
-        for (const id of stackIDs) {
-            if (shared.stacks[id].isEmpty()) {
-                numberOfFreeTableauStacks++;
-            }
-        }
-        if (movingToEmptyStack && numberOfFreeTableauStacks > 0) {
-            numberOfFreeTableauStacks--;
-        }
-        return (numberOfFreeCells + 1) * (1 << numberOfFreeTableauStacks);
     }
     /** Little overload so `wrap` does not have to be specified (defaults to false). */
     canCardBePlaced(stack, card, mode, direction) {
@@ -560,21 +366,6 @@ export class Game {
             }
         }
         return false; // can't be reached
-    }
-    disableBonus() {
-        this.bonusEnabled = false;
-    }
-    setPointsInDollar() {
-        this.pointsInDollar = true;
-    }
-    setUndoCosts(costs) {
-        this.undoCosts = costs;
-    }
-    setHintCosts(costs) {
-        this.hintCosts = costs;
-    }
-    setSingleTapEnabled() {
-        this.singleTapEnabled = true;
     }
     // ---------------------------------------------------------------- getters
     getMainStack() {
@@ -643,19 +434,8 @@ export class Game {
         this.recycleCounter = shared.prefs.getSavedRecycleCounter(0);
         this.recycleCounterCallback?.();
     }
-    hasArrow() {
-        return this.hasArrowFlag;
-    }
     toggleRecycles(value) {
         this.hasLimitedRecyclesFlag = value;
-    }
-    isSingleTapEnabled() {
-        return this.singleTapEnabled && shared.prefs.getSavedSingleTapSpecialGames();
-    }
-    flipAllCardsUp() {
-        for (const card of shared.cards) {
-            card.flipUp();
-        }
     }
     isBonusEnabled() {
         return this.bonusEnabled;
@@ -678,12 +458,6 @@ export class Game {
     hidesRecycleCounter() {
         return this.hideRecycleCounterFlag;
     }
-    tableauStacksContain(ID) {
-        return ID <= this.getLastTableauId();
-    }
-    foundationStacksContain(ID) {
-        return this.hasFoundationStacksFlag && ID > this.getLastTableauId() && ID <= this.getLastFoundationID();
-    }
     addCardToMovementTest(card) {
         return this.addCardToMovementGameTest(card);
     }
@@ -696,9 +470,6 @@ export class Game {
         const recycles = shared.prefs.getSavedNumberOfRecycles(key, defaultValue);
         this.setLimitedRecycles(recycles);
         this.recycleCounterCallback?.();
-    }
-    hintTestDefault() {
-        return this.hintTest([]);
     }
     setOffScreenStack() {
         this.offScreenStack.setX(-2 * Card.width);

@@ -47,7 +47,7 @@ import { el, button, setVisible } from './dom.js';
 import { iconSvg, iconElement } from './icons.js';
 import { strings } from './strings.js';
 import { openPillDialog, showToast } from './Dialogs.js';
-import { argbToCss, resolveFeltGradient, resolveIsDark, resolveUiTextColor, } from './theme.js';
+import { argbToCss, resolveFeltGradient, resolveUiTextColor } from './theme.js';
 const DOUBLE_TAP_SPEED = 400; // time delta between two taps, in ms
 /** dimens.xml, converted from dp to CSS pixels. */
 const DP = {
@@ -60,8 +60,6 @@ const DP = {
     menuBarLandscapeMaxHeight: 256,
     /** `buttonMainAutoComplete` marginBottom in activity_game_manager.xml. */
     autoCompleteMarginBottom: 12,
-    /** `mainButtonScores` marginStart/marginLeft in activity_game_manager.xml. */
-    chipMarginStart: 2,
 };
 export class GameManager {
     host;
@@ -88,7 +86,6 @@ export class GameManager {
     rafId = null;
     pendingTimers = [];
     destroyed = false;
-    menuBarVisible = true;
     handlerTestAfterMove;
     handlerTestIfWon;
     safeArea = { top: 0, bottom: 0, left: 0, right: 0 };
@@ -214,9 +211,6 @@ export class GameManager {
             position: 'absolute',
             pointerEvents: 'none',
         });
-        for (const child of Array.from(overlay.children)) {
-            child.style.pointerEvents = 'auto';
-        }
         return overlay;
     }
     // ------------------------------------------------------------------- boot
@@ -518,16 +512,10 @@ export class GameManager {
             stack.applyDefaultSpacing();
         }
         // setup how the cards on the stacks will be stacked (offset to the previous card)
-        const directions = shared.currentGame.directions;
         for (let i = 0; i < shared.stacks.length; i++) {
-            if (directions === null) {
-                shared.stacks[i].setSpacingDirection(shared.stacks[i].getId() <= shared.currentGame.getLastTableauId()
-                    ? SpacingDirection.DOWN
-                    : SpacingDirection.NONE);
-            }
-            else {
-                shared.stacks[i].setSpacingDirection(directions[i] ?? SpacingDirection.NONE);
-            }
+            shared.stacks[i].setSpacingDirection(shared.stacks[i].getId() <= shared.currentGame.getLastTableauId()
+                ? SpacingDirection.DOWN
+                : SpacingDirection.NONE);
         }
         shared.currentGame.applyDirectionBorders(this.layout);
         for (const stack of shared.stacks) {
@@ -562,7 +550,6 @@ export class GameManager {
     /** `GameManager.updateMenuBar()`. */
     updateMenuBar() {
         const boxes = this.computeBoxes();
-        this.menuBarVisible = true;
         setVisible(this.menuBar, true);
         const place = (node, box) => {
             Object.assign(node.style, {
@@ -1083,19 +1070,11 @@ export class GameManager {
             return;
         }
         const tapped = this.tapped;
-        if (tapped !== null) {
-            if (shared.prefs.getSingleTapAllGames()) {
-                const result = this.doubleTapCalculation(X, Y);
-                // do not return early: movingCards.returnToPos() needs to run in case the
-                // calculation returns false
-                if (result) {
-                    return;
-                }
-            }
-            else if (shared.currentGame.isSingleTapEnabled() &&
-                tapped.card.test(shared.currentGame.getDiscardStack())) {
-                shared.movingCards.moveToDestination(shared.currentGame.getDiscardStack());
-                this.resetTappedCard();
+        if (tapped !== null && shared.prefs.getSingleTapAllGames()) {
+            const result = this.doubleTapCalculation(X, Y);
+            // do not return early: movingCards.returnToPos() needs to run in case the
+            // calculation returns false
+            if (result) {
                 return;
             }
         }
@@ -1256,7 +1235,6 @@ export class GameManager {
         const nightMode = shared.prefs.getSavedNightMode();
         this.renderer.draw({
             textColor: resolveUiTextColor(shared.prefs.getSavedTextColor(), nightMode),
-            chipTextColor: resolveIsDark(nightMode) ? '#F2F4F5' : '#455A64',
         }, this.highlight.state);
     }
     post(fn, delayMs) {

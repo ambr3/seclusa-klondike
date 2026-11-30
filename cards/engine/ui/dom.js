@@ -31,11 +31,6 @@ export function button(className, label, onClick) {
     node.addEventListener('click', onClick);
     return node;
 }
-export function clear(node) {
-    while (node.firstChild) {
-        node.removeChild(node.firstChild);
-    }
-}
 export function setVisible(node, visible) {
     node.style.display = visible ? '' : 'none';
 }

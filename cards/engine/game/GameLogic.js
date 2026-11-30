@@ -360,21 +360,10 @@ export class GameLogic {
             }
         }
         shared.uiHooks.updateLimitedRecyclesCounter?.();
-        // change the arrow direction
-        if (shared.currentGame.hasArrow()) {
-            for (const stack of shared.stacks) {
-                stack.applyArrow();
-            }
-        }
     }
     toggleRecycles(value) {
         shared.currentGame.toggleRecycles(value);
         shared.uiHooks.updateLimitedRecyclesCounter?.();
-    }
-    setNumberOfRecycles(key, defaultValue) {
-        if (shared.currentGame.hasLimitedRecycles()) {
-            shared.currentGame.setNumberOfRecycles(key, defaultValue);
-        }
     }
     hasWon() {
         return this.won;

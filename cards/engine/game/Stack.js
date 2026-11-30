@@ -32,11 +32,6 @@ export var SpacingDirection;
     SpacingDirection["RIGHT"] = "RIGHT";
     SpacingDirection["DOWN"] = "DOWN";
 })(SpacingDirection || (SpacingDirection = {}));
-export var ArrowDirection;
-(function (ArrowDirection) {
-    ArrowDirection["LEFT"] = "LEFT";
-    ArrowDirection["RIGHT"] = "RIGHT";
-})(ArrowDirection || (ArrowDirection = {}));
 export class Stack {
     /** The default space between cards, calculated in GameManager.initializeLayout(). */
     static defaultSpacing = 0;
@@ -53,7 +48,6 @@ export class Stack {
     z = 0;
     spacing = 0;
     spacingDirection = SpacingDirection.NONE;
-    arrowDirection = null;
     spacingMax = 0;
     static zCounter = -1000;
     constructor(id) {
@@ -331,30 +325,6 @@ export class Stack {
         return -1;
     }
     /**
-     * Sets another stack as a border, so cards from this stack won't overlap the other stack.
-     * Port of `Stack.setSpacingMax(int)`.
-     */
-    setSpacingMax(index) {
-        const stack = shared.stacks[index];
-        switch (this.spacingDirection) {
-            case SpacingDirection.DOWN:
-                this.spacingMax = stack.getY() - Card.height;
-                break;
-            case SpacingDirection.UP:
-                this.spacingMax = stack.getY() + Card.height;
-                break;
-            case SpacingDirection.LEFT:
-                this.spacingMax = leftHandedModeEnabled() ? stack.getX() - Card.width : stack.getX() + Card.width;
-                break;
-            case SpacingDirection.RIGHT:
-                this.spacingMax = leftHandedModeEnabled() ? stack.getX() + Card.width : stack.getX() - Card.width;
-                break;
-            case SpacingDirection.NONE:
-            default:
-                break;
-        }
-    }
-    /**
      * Sets the playfield dimensions as a border, so cards on this stack won't leave the screen.
      * Port of `Stack.setSpacingMax(RelativeLayout)`.
      */
@@ -387,12 +357,6 @@ export class Stack {
         for (let j = 0; j < this.getSize(); j++) {
             const card = this.getCard(j);
             card.setLocationWithoutMovement(layoutWidth - card.getX() - Card.width, card.getY());
-        }
-        if (this.spacingDirection === SpacingDirection.LEFT || this.spacingDirection === SpacingDirection.RIGHT) {
-            const borders = shared.currentGame.directionBorders;
-            if (borders != null && borders[this.getId()] !== -1) {
-                this.setSpacingMax(borders[this.getId()]);
-            }
         }
     }
     /**
@@ -464,9 +428,6 @@ export class Stack {
                 };
         }
     }
-    topCardIsUp() {
-        return this.getSize() === 0 || this.getTopCard().isUp();
-    }
     getCard(index) {
         return this.currentCards[index];
     }
@@ -485,68 +446,8 @@ export class Stack {
     setSpacingDirection(value) {
         this.spacingDirection = value;
     }
-    getSpacingDirection() {
-        return this.spacingDirection;
-    }
-    setArrow(direction) {
-        this.arrowDirection = direction;
-        this.applyArrow();
-    }
-    hasArrow() {
-        return this.arrowDirection != null;
-    }
-    applyArrow() {
-        if (this.arrowDirection == null) {
-            return;
-        }
-        const leftHandedMode = shared.prefs.getSavedLeftHandedMode();
-        if (this.arrowDirection === ArrowDirection.LEFT && leftHandedMode) {
-            this.backgroundKey = 'arrowRight';
-        }
-        else if (this.arrowDirection === ArrowDirection.LEFT) {
-            this.backgroundKey = 'arrowLeft';
-        }
-        else if (this.arrowDirection === ArrowDirection.RIGHT && leftHandedMode) {
-            this.backgroundKey = 'arrowLeft';
-        }
-        else {
-            this.backgroundKey = 'arrowRight';
-        }
-    }
     applyDefaultSpacing() {
         this.spacing = Stack.defaultSpacing;
-    }
-    flipTopCardUp() {
-        if (this.getSize() > 0) {
-            this.getTopCard().flipUp();
-        }
-    }
-    /**
-     * Exchanges oldCard (currently on THIS stack) with another card newCard.
-     * Port of `Stack.exchangeCard(Card, Card)`.
-     */
-    exchangeCard(oldCard, newCard) {
-        const oldCardPreviousIndexOnStack = oldCard.getIndexOnStack();
-        const newCardPreviousIndexOnStack = newCard.getIndexOnStack();
-        const newCardPreviousStack = newCard.getStack();
-        const newCardPreviousDirection = newCard.isUp();
-        const oldCardPreviousDirection = oldCard.isUp();
-        if (oldCardPreviousDirection) {
-            newCard.flipUp();
-        }
-        else {
-            newCard.flipDown();
-        }
-        newCard.setStack(this);
-        this.currentCards[oldCardPreviousIndexOnStack] = newCard;
-        newCardPreviousStack.currentCards[newCardPreviousIndexOnStack] = oldCard;
-        oldCard.setStack(newCardPreviousStack);
-        if (newCardPreviousDirection) {
-            oldCard.flipUp();
-        }
-        else {
-            oldCard.flipDown();
-        }
     }
     getX() {
         return this.x;

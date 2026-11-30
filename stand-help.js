@@ -1,8 +1,5 @@
 window.STAND_COPY = {
-  "name": "Seclusa Klondike",
-  "source": "https://github.com/ambr3/seclusa-klondike",
   "corner": "right",
-  "sound": true,
   "sounds": [
     { "label": "Sounds", "key": "ssc.pref_key_sound_enabled" },
     { "label": "Winning sound", "key": "ssc.pref_key_sound_win_enabled", "follow": "ssc.pref_key_sound_enabled" }

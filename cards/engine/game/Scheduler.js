@@ -86,9 +86,6 @@ export class WaitForAnimationHandler {
         }
         this.id = shared.scheduler.post(() => this.tick(), 0);
     }
-    forceSendNow() {
-        this.id = shared.scheduler.post(() => this.tick(), 0);
-    }
     clear() {
         if (this.id !== null) {
             shared.scheduler.cancel(this.id);

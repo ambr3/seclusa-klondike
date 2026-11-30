@@ -24,7 +24,6 @@
  */
 import { el, button } from './dom.js';
 import { strings } from './strings.js';
-import { Preferences } from '../game/Preferences.js';
 import { iconSvg } from './icons.js';
 const PAGES = [
     { key: 'start', label: strings.manual_startpage },
@@ -90,18 +89,13 @@ export class ManualScreen {
                 break;
             case 'games':
             default:
-                // PORT: the Android manual has a page per game; this build ships two, so the
-                // page follows the game that is currently loaded.
-                const game = Preferences.getGameId();
-                const name = game === 'Pyramid' ? strings.games_Pyramid : strings.games_Klondike;
-                const prefix = game === 'Pyramid' ? 'Pyramid' : 'Klondike';
-                this.body.appendChild(el('h2', undefined, name));
+                this.body.appendChild(el('h2', undefined, strings.games_Klondike));
                 this.body.appendChild(paragraphs(strings.manual_games_text1));
                 for (const [title, text] of [
-                    [strings.manual_structure, strings['manual_' + prefix + '_structure']],
-                    [strings.manual_objective, strings['manual_' + prefix + '_objective']],
-                    [strings.manual_rules, strings['manual_' + prefix + '_rules']],
-                    [strings.manual_scoring, strings['manual_' + prefix + '_scoring']],
+                    [strings.manual_structure, strings.manual_Klondike_structure],
+                    [strings.manual_objective, strings.manual_Klondike_objective],
+                    [strings.manual_rules, strings.manual_Klondike_rules],
+                    [strings.manual_scoring, strings.manual_Klondike_scoring],
                 ]) {
                     const card = el('div', 'card');
                     card.appendChild(el('div', 'card-title', title));
@@ -110,9 +104,6 @@ export class ManualScreen {
                 }
                 break;
         }
-    }
-    getCurrentPage() {
-        return this.page;
     }
     destroy() {
         this.root.remove();

@@ -47,7 +47,6 @@ export class Animate {
     now;
     requestFrame;
     cancelFrame;
-    winPhase = 1;
     /** Called after the win animation phase 1 finishes. */
     onWinPhaseOneDone = null;
     /** Playfield size, set by the renderer each frame. */
@@ -133,10 +132,6 @@ export class Animate {
             this.ensureRunning();
         }
     }
-    /** True while at least one card is mid-move, flip or fade. */
-    get busy() {
-        return this.animations.size > 0;
-    }
     /** Mirrors `CustomImageView.onAnimationEnd()`: snap to destination, restore defaults. */
     complete(card, anim) {
         switch (anim.phase) {
@@ -178,7 +173,6 @@ export class Animate {
                 card.renderScaleX = 1;
                 break;
         }
-        anim.onDone?.();
     }
     /** `anim/card_fade_out.xml` and `anim/card_fade_in.xml` (300 ms, accelerate). */
     startFade(card, fadeIn) {
@@ -217,10 +211,6 @@ export class Animate {
             this.cancelFrame(this.rafId);
             this.rafId = null;
         }
-    }
-    /** Stops everything immediately (activity teardown). */
-    stopAll() {
-        this.reset();
     }
     // ------------------------------------------------------------ card movements
     /** Port of `Animate.moveCard(Card, float, float)`. */
@@ -313,7 +303,6 @@ export class Animate {
                 shared.scheduler.post(wait, 50);
                 return;
             }
-            this.winPhase = 2;
             this.wonAnimationPhase2();
             this.waitForPhaseTwo();
         };
@@ -325,7 +314,6 @@ export class Animate {
                 shared.scheduler.post(wait, 50);
                 return;
             }
-            this.winPhase = 1;
             this.onWinPhaseOneDone?.();
         };
         shared.scheduler.post(wait, 100);

@@ -40,7 +40,6 @@ import socketserver
 import socket
 import sys
 import os
-import re
 import urllib.parse
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
@@ -58,17 +57,6 @@ PERMISSIONS_POLICY = (
     "gyroscope=(), magnetometer=(), idle-detection=(), screen-wake-lock=(), "
     "browsing-topics=(), interest-cohort=()"
 )
-
-GAMES = ("blockfall", "klondike", "pacman", "pyramid", "word-puzzle")
-
-
-def game_for_path(path):
-    """Game id if `path` is under /games/<id>/, else None."""
-    match = re.match(r"^/games/([^/]+)(/|$)", path)
-    if not match:
-        return None
-    game = match.group(1)
-    return game if game in GAMES else None
 
 
 def for_path(path):

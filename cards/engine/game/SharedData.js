@@ -27,8 +27,6 @@
 export const OPTION_UNDO = 1;
 export const OPTION_NO_RECORD = 2;
 export const OPTION_REVERSED_RECORD = 3;
-export const GAME = 'game';
-export const WON_DIALOG = 'dialogWon';
 const noop = () => {
     /* replaced during boot */
 };
@@ -144,18 +142,6 @@ export function moveToStack(cards, destinations, option) {
         shared.uiHooks.post(() => afterMoveHandlers(), 100);
     }
 }
-/**
- * PORT: Pyramid's `testAfterMove()` ends with `handlerTestAfterMove.sendDelayed()`, which
- * re-runs the whole "after move" chain once more (because the pair removal itself counts
- * as a move). `GameManager`'s handler is private to that class, so the chain is exposed
- * here instead — `moveToStack()` already posts the very same function.
- */
-export function resendAfterMove() {
-    if (!shared.stopUiUpdates) {
-        shared.uiHooks.post(() => afterMoveHandlers(), 100);
-    }
-}
-
 /** The `handlerTestAfterMove` body from `GameManager.onCreate`. */
 function afterMoveHandlers() {
     if (!shared.gameLogic.hasWon()) {

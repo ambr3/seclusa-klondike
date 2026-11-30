@@ -79,12 +79,6 @@ export class Timer {
         this.startTime = Date.now();
         this.tick();
     }
-    isRunning() {
-        return this.running;
-    }
-    getStartTime() {
-        return this.startTime;
-    }
     setWinningTime() {
         this.winningTime = this.currentTime;
     }

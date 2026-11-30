@@ -43,10 +43,7 @@ export function gamePrefix(gameId) {
 export function backupPrefix(gameId) {
     return 'ssc.game.' + gameId + '_bak.';
 }
-export const GAME_PREFIX = gamePrefix(DEFAULT_GAME_ID);
-export const BACKUP_PREFIX = backupPrefix(DEFAULT_GAME_ID);
 // ------------------------------------------------------------------ key names
-export const PREF_KEY_HIDE_STATUS_BAR = 'pref_key_hide_status_bar';
 export const PREF_KEY_LONGEST_RUN = 'longest_run';
 export const PREF_KEY_RUN_COUNTER = 'run_counter';
 export const PREF_KEY_ORDER = 'order';
@@ -57,8 +54,6 @@ export const PREF_KEY_TOTAL_NUMBER_UNDOS = 'pref_key_total_number_undos';
 export const PREF_KEY_TOTAL_HINTS_SHOWN = 'pref_key_total_hints_shown';
 export const PREF_KEY_TOTAL_POINTS_EARNED = 'pref_key_total_points_earned';
 export const PREF_KEY_TOTAL_TIME_PLAYED = 'pref_key_total_time_played';
-export const PREF_KEY_DEALING_CARDS = 'pref_key_dealing_cards';
-export const PREF_KEY_HIDE_MENU_BUTTON = 'pref_key_hide_menu_button';
 export const PREF_KEY_STATISTICS_HIDE_WIN_PERCENTAGE = 'pref_key_statistics_hide_win_percentage';
 export const OLD = '_old';
 export const PREF_KEY_GAME_LAYOUT_MARGINS_PORTRAIT = 'pref_key_game_layout_margins_portrait';
@@ -89,13 +84,9 @@ export const PREF_KEY_TIMER_WINNING_TIME = 'SavedShownTime';
 export const PREF_KEY_CARD_DRAWABLES = 'CardDrawables';
 export const PREF_KEY_CARD_BACKGROUND = 'pref_key_cards_background_new';
 export const PREF_KEY_CARD_BACKGROUND_COLOR = 'pref_key_cards_background_color';
-export const PREF_KEY_START_WITH_MENU = 'pref_key_start_menu';
 export const PREF_KEY_KLONDIKE_DRAW = 'pref_key_klondike_draw';
 export const PREF_KEY_KLONDIKE_DRAW_OLD = PREF_KEY_KLONDIKE_DRAW + OLD;
-export const PREF_KEY_LANGUAGE = 'pref_key_language';
 export const PREF_KEY_CURRENT_GAME = 'pref_key_current_game_v2';
-export const PREF_KEY_LAST_PLAYED_GAME = 'pref_key_last_played_game';
-export const PREF_KEY_ORIENTATION = 'pref_key_orientation';
 export const PREF_KEY_4_COLOR_MODE = 'pref_key_4_color_mode';
 export const PREF_KEY_LEFT_HANDED_MODE = 'pref_key_left_handed_mode';
 export const PREF_KEY_MENU_BAR_POS_PORTRAIT = 'pref_key_menu_bar_position_portrait';
@@ -104,7 +95,6 @@ export const PREF_KEY_DOUBLE_TAP_ENABLED = 'pref_key_double_tap_enable';
 export const PREF_KEY_DOUBLE_TAP_ALL_CARDS = 'pref_key_double_tap_all_cards';
 export const PREF_KEY_DOUBLE_TAP_FOUNDATION_FIRST = 'pref_key_double_tap_foundation_first';
 export const PREF_KEY_TAP_TO_SELECT_ENABLED = 'pref_key_tap_to_select_enable';
-export const PREF_KEY_SINGLE_TAP_SPECIAL_GAMES = 'pref_key_single_tap_enable';
 export const PREF_KEY_BACKGROUND_COLOR_TYPE = 'pref_key_background_color_type';
 export const PREF_KEY_BACKGROUND_COLOR = 'pref_key_background_color';
 export const PREF_KEY_BACKGROUND_COLOR_CUSTOM = 'pref_key_background_color_custom';
@@ -114,24 +104,9 @@ export const PREF_KEY_THEME_COLOR = 'pref_key_theme_color';
 export const DEFAULT_THEME_COLOR = 'navy';
 export const PREF_KEY_NIGHT_MODE = 'pref_key_night_mode';
 export const DEFAULT_NIGHT_MODE = 'system';
-export const PREF_KEY_DYNAMIC_COLORS = 'pref_key_dynamic_colors';
 export const PREF_KEY_SOUND_ENABLED = 'pref_key_sound_enabled';
 export const PREF_KEY_SOUND_WIN_ENABLED = 'pref_key_sound_win_enabled';
 export const PREF_KEY_KLONDIKE_LIMITED_RECYCLES = 'pref_key_klondike_limit_recycles';
-export const PREF_KEY_KLONDIKE_NUMBER_OF_RECYCLES = 'pref_key_klondike_number_of_recycles';
-/*
- * Pyramid. `pref_key_pyramid_difficulty`'s *value* is `pref_key_pyramid_difficult` — the
- * typo is in the Android strings-non-translateable.xml and is transcribed faithfully.
- */
-export const PREF_KEY_PYRAMID_DIFFICULTY = 'pref_key_pyramid_difficult';
-export const PREF_KEY_PYRAMID_LIMITED_RECYCLES = 'pref_key_pyramid_limit_recycles';
-export const PREF_KEY_PYRAMID_NUMBER_OF_RECYCLES = 'pref_key_pyramid_number_of_recycles';
-export const PREF_KEY_PYRAMID_AUTO_MOVE = 'pref_key_pyramid_auto_move';
-export const DEFAULT_PYRAMID_DIFFICULTY = '1'; // first entry of pref_pyramid_difficulty_values
-export const DEFAULT_PYRAMID_NUMBER_OF_RECYCLES = '2';
-export const DEFAULT_PYRAMID_LIMITED_RECYCLES = true;
-export const DEFAULT_PYRAMID_AUTO_MOVE = true;
-
 export const PREF_KEY_AUTO_START_NEW_GAME = 'pref_key_auto_start_new_game';
 export const PREF_KEY_FORCE_TABLET_LAYOUT = 'pref_key_force_tablet_layout';
 export const PREF_KEY_HIDE_TIME = 'pref_key_hide_time';
@@ -140,28 +115,12 @@ export const PREF_KEY_HIDE_AUTOCOMPLETE_BUTTON = 'pref_key_hide_auto_complete_bu
 export const PREF_KEY_SINGLE_TAP_ALL_GAMES = 'pref_key_single_tap_all_games';
 export const PREF_KEY_USE_TRUE_RANDOMISATION = 'pref_key_use_true_randomisation';
 export const PREF_KEY_MAX_NUMBER_UNDOS = 'pref_key_max_number_undos';
-export const PREF_KEY_SHOW_DIALOG_NEW_GAME = 'pref_key_show_dialog_new_game';
-export const PREF_KEY_SHOW_DIALOG_REDEAL = 'pref_key_show_dialog_redeal';
-export const PREF_KEY_HIDE_MENU_BAR = 'pref_key_hide_menu_bar';
-export const PREF_KEY_IMMERSIVE_MODE = 'pref_key_immersive_mode';
-export const PREF_KEY_MENU_COLUMNS_PORTRAIT = 'MenuColumnsPortrait';
-export const PREF_KEY_MENU_COLUMNS_LANDSCAPE = 'MenuColumnsLandscape';
-export const VALUE_DIFFICULTY_EASY = DifficultyPolicy.EASY;
 export const VALUE_DIFFICULTY_MEDIUM = DifficultyPolicy.MEDIUM;
-export const VALUE_DIFFICULTY_HARD = DifficultyPolicy.HARD;
-export const DEFAULT_DIFFICULTY = VALUE_DIFFICULTY_MEDIUM;
-export const VALUE_WINNABLE_MOVES = DifficultyPolicy.WINNABLE_MOVES;
 // ------------------------------------------------------------------- defaults
-export const DEFAULT_CANFIELD_DRAW = '3';
 export const DEFAULT_KLONDIKE_DRAW = '1';
 export const DEFAULT_MENU_BAR_POSITION_LANDSCAPE = 'right';
 export const DEFAULT_MENU_BAR_POSITION_PORTRAIT = 'bottom';
-export const DEFAULT_LANGUAGE = 'default';
-export const DEFAULT_MENU_COLUMNS_LANDSCAPE = '6';
-export const DEFAULT_MENU_COLUMNS_PORTRAIT = '3';
-export const DEFAULT_ORIENTATION = '1';
 export const DEFAULT_BACKGROUND_COLOR = '7';
-export const DEFAULT_KLONDIKE_NUMBER_OF_RECYCLES = '3';
 export const DEFAULT_MOVEMENT_SPEED = '2';
 export const DEFAULT_CURRENT_GAME = -1;
 export const DEFAULT_GAME_LAYOUT_MARGINS_PORTRAIT = 0;
@@ -174,35 +133,21 @@ export const DEFAULT_BACKGROUND_COLOR_CUSTOM = 0xffe5e5e5;
 export const DEFAULT_MAX_NUMBER_UNDOS = 20;
 export const DEFAULT_ENSURE_MOVABILITY_MIN_MOVES = 10;
 export const DEFAULT_TEXT_COLOR = 0xff000000;
-export const DEFAULT_DYNAMIC_COLORS = false;
 export const DEFAULT_STATISTICS_HIDE_WIN_PERCENTAGE = false;
 export const DEFAULT_ENSURE_MOVABILITY = false;
 export const DEFAULT_HIDE_AUTOCOMPLETE_BUTTON = false;
-/*
- * Seclusa Games hosts one game per iframe, so customization must not leak between
- * Klondike and Pyramid. The Android "settings for this game only" toggle is gone from
- * the UI; the default is on, and `ensureSettingsOnlyForThisGame()` seeds each game's
- * store from the old shared values once.
- */
-export const DEFAULT_SETTINGS_ONLY_FOR_THIS_GAME = true;
-export const DEFAULT_HIDE_MENU_BUTTON = false;
-export const DEFAULT_IMMERSIVE_MODE = false;
 export const DEFAULT_DISABLE_UNDO_COSTS = true;
 export const DEFAULT_DISABLE_HINT_COSTS = true;
-export const DEFAULT_SHOW_DIALOG_NEW_GAME = true;
-export const DEFAULT_SHOW_DIALOG_REDEAL = true;
 export const DEFAULT_LEFT_HANDED_MODE = false;
 export const DEFAULT_DOUBLE_TAP_ENABLE = true;
 export const DEFAULT_DOUBLE_TAP_ALL_CARDS = true;
 export const DEFAULT_DOUBLE_TAP_FOUNDATION_FIRST = true;
 export const DEFAULT_WON = true;
-export const DEFAULT_HIDE_MENU_BAR = false;
 export const DEFAULT_WON_AND_RELOADED = false;
 export const DEFAULT_FIRST_RUN = true;
 export const DEFAULT_MOVED_FIRST_CARD = false;
 export const DEFAULT_4_COLOR_MODE = false;
 export const DEFAULT_TAP_TO_SELECT_ENABLED = true;
-export const DEFAULT_SINGLE_TAP_SPECIAL_GAMES_ENABLED = true;
 /*
  * Sound is on by default here, because the launcher's sound pill is.
  *
@@ -279,18 +224,6 @@ class Store {
         }
         catch {
             Store.fallback.set(key, value);
-        }
-    }
-    remove(key) {
-        Store.fallback.delete(key);
-        if (Store.memoryOnly) {
-            return;
-        }
-        try {
-            localStorage.removeItem(key);
-        }
-        catch {
-            /* storage unavailable */
         }
     }
     /** Drops everything from both the primary and the fallback storage. */
@@ -373,9 +306,6 @@ export class Preferences {
     }
     hasShared(key) {
         return this.sharedStore.get(SHARED_PREFIX + key) !== null;
-    }
-    static getGameId() {
-        return Preferences.gameId;
     }
     /** PORT: selects the per-game localStorage namespace; call before reading prefs. */
     static setGameId(id) {
@@ -493,7 +423,6 @@ export class Preferences {
      * changed them (port of `Preferences.setCriticalSettings()`).
      */
     setCriticalSettings() {
-        this.saveLocale(this.getSavedLocale());
         this.saveForcedTabletLayout(this.getSavedForcedTabletLayout());
         this.saveSingleTapAllGames(this.getSingleTapAllGames());
         this.saveTapToSelectEnabled(this.getSavedTapToSelectEnabled());
@@ -545,9 +474,6 @@ export class Preferences {
     }
     getSavedLongestRun() {
         return this.getGameInt(PREF_KEY_LONGEST_RUN, 0);
-    }
-    getSavedRunCounter() {
-        return this.getGameInt(PREF_KEY_RUN_COUNTER, 0);
     }
     getSavedNumberOfPlayedGames() {
         return this.getGameInt(PREF_KEY_GAME_NUMBER_OF_PLAYED_GAMES, this.getSavedNumberOfWonGames());
@@ -605,9 +531,6 @@ export class Preferences {
         }
         this.copySharedCustomizationToThisGame();
         this.setGameBool(PREF_KEY_SETTINGS_ONLY_FOR_THIS_GAME, true);
-    }
-    isDealingCards() {
-        return this.getGameBool(PREF_KEY_DEALING_CARDS, false);
     }
     isWon() {
         return this.getGameBool(PREF_KEY_GAME_WON, DEFAULT_WON);
@@ -703,14 +626,8 @@ export class Preferences {
     saveRecordListEntriesSize(value) {
         this.setGameInt(PREF_KEY_RECORD_LIST_ENTRIES_SIZE, value);
     }
-    setSettingsOnlyForThisGame(value) {
-        this.setGameBool(PREF_KEY_SETTINGS_ONLY_FOR_THIS_GAME, value);
-    }
     saveFirstRun(value) {
         this.setGameBool(PREF_KEY_GAME_FIRST_RUN, value);
-    }
-    setDealingCards(value) {
-        this.setGameBool(PREF_KEY_DEALING_CARDS, value);
     }
     saveWon(value) {
         this.setGameBool(PREF_KEY_GAME_WON, value);
@@ -781,12 +698,6 @@ export class Preferences {
     getSavedCurrentGame() {
         return this.getInt(PREF_KEY_CURRENT_GAME, DEFAULT_CURRENT_GAME);
     }
-    getSavedLastPlayedGame() {
-        return this.getInt(PREF_KEY_LAST_PLAYED_GAME, DEFAULT_CURRENT_GAME);
-    }
-    getSavedOrientation() {
-        return parseIntSafe(this.getString(PREF_KEY_ORIENTATION, DEFAULT_ORIENTATION), 1);
-    }
     getSavedBackgroundColor() {
         const fallback = parseIntSafe(DEFAULT_BACKGROUND_COLOR, 2);
         return this.hasSettingsOnlyForThisGame()
@@ -804,15 +715,6 @@ export class Preferences {
     getSavedNightMode() {
         return this.getString(PREF_KEY_NIGHT_MODE, DEFAULT_NIGHT_MODE);
     }
-    getSavedDynamicColors() {
-        return this.getBool(PREF_KEY_DYNAMIC_COLORS, DEFAULT_DYNAMIC_COLORS);
-    }
-    getSavedMenuColumnsPortrait() {
-        return parseIntSafe(this.getString(PREF_KEY_MENU_COLUMNS_PORTRAIT, DEFAULT_MENU_COLUMNS_PORTRAIT), 4);
-    }
-    getSavedMenuColumnsLandscape() {
-        return parseIntSafe(this.getString(PREF_KEY_MENU_COLUMNS_LANDSCAPE, DEFAULT_MENU_COLUMNS_LANDSCAPE), 6);
-    }
     getSavedNumberOfRecycles(key, defaultValue) {
         return parseIntSafe(this.getString(key, defaultValue), parseIntSafe(defaultValue, 0));
     }
@@ -823,9 +725,6 @@ export class Preferences {
     }
     getSavedMaxNumberUndos() {
         return this.getInt(PREF_KEY_MAX_NUMBER_UNDOS, DEFAULT_MAX_NUMBER_UNDOS);
-    }
-    getSavedLocale() {
-        return this.getString(PREF_KEY_LANGUAGE, DEFAULT_LANGUAGE);
     }
     getSavedKlondikeDrawMode() {
         return this.getString(PREF_KEY_KLONDIKE_DRAW, DEFAULT_KLONDIKE_DRAW);
@@ -854,47 +753,16 @@ export class Preferences {
             ? this.getGameBool(PREF_KEY_4_COLOR_MODE, DEFAULT_4_COLOR_MODE)
             : this.getBool(PREF_KEY_4_COLOR_MODE, DEFAULT_4_COLOR_MODE);
     }
-    getSavedHideStatusBar() {
-        return this.getBool(PREF_KEY_HIDE_STATUS_BAR, false);
-    }
     getSavedStatisticsHideWinPercentage() {
         return this.getBool(PREF_KEY_STATISTICS_HIDE_WIN_PERCENTAGE, DEFAULT_STATISTICS_HIDE_WIN_PERCENTAGE);
-    }
-    getHideMenuButton() {
-        return this.hasSettingsOnlyForThisGame()
-            ? this.getGameBool(PREF_KEY_HIDE_MENU_BUTTON, DEFAULT_HIDE_MENU_BUTTON)
-            : this.getBool(PREF_KEY_HIDE_MENU_BUTTON, DEFAULT_HIDE_MENU_BUTTON);
     }
     getHideAutoCompleteButton() {
         return this.hasSettingsOnlyForThisGame()
             ? this.getGameBool(PREF_KEY_HIDE_AUTOCOMPLETE_BUTTON, DEFAULT_HIDE_AUTOCOMPLETE_BUTTON)
             : this.getBool(PREF_KEY_HIDE_AUTOCOMPLETE_BUTTON, DEFAULT_HIDE_AUTOCOMPLETE_BUTTON);
     }
-    getSavedImmersiveMode() {
-        return this.getBool(PREF_KEY_IMMERSIVE_MODE, DEFAULT_IMMERSIVE_MODE);
-    }
     getSavedKlondikeLimitedRecycles() {
         return this.getBool(PREF_KEY_KLONDIKE_LIMITED_RECYCLES, DEFAULT_KLONDIKE_LIMITED_RECYCLES);
-    }
-    // ---------------------------------------------------------------- Pyramid
-    /* Port of the `getSavedPyramid*` group in `helper/Preferences.java`. */
-    getSavedPyramidDifficulty() {
-        return this.getString(PREF_KEY_PYRAMID_DIFFICULTY, DEFAULT_PYRAMID_DIFFICULTY);
-    }
-    savePyramidDifficulty(value) {
-        this.setString(PREF_KEY_PYRAMID_DIFFICULTY, value);
-    }
-    getSavedPyramidLimitedRecycles() {
-        return this.getBool(PREF_KEY_PYRAMID_LIMITED_RECYCLES, DEFAULT_PYRAMID_LIMITED_RECYCLES);
-    }
-    savePyramidLimitedRecycles(value) {
-        this.setBool(PREF_KEY_PYRAMID_LIMITED_RECYCLES, value);
-    }
-    getSavedPyramidAutoMove() {
-        return this.getBool(PREF_KEY_PYRAMID_AUTO_MOVE, DEFAULT_PYRAMID_AUTO_MOVE);
-    }
-    savePyramidAutoMove(value) {
-        this.setBool(PREF_KEY_PYRAMID_AUTO_MOVE, value);
     }
     getSavedHideTime() {
         return this.hasSettingsOnlyForThisGame()
@@ -924,12 +792,6 @@ export class Preferences {
     getSavedEnsureMovability() {
         return this.getBool(PREF_KEY_ENSURE_MOVABILITY, DEFAULT_ENSURE_MOVABILITY);
     }
-    getSavedSingleTapSpecialGames() {
-        return this.getBool(PREF_KEY_SINGLE_TAP_SPECIAL_GAMES, DEFAULT_SINGLE_TAP_SPECIAL_GAMES_ENABLED);
-    }
-    getSavedStartWithMenu() {
-        return this.getBool(PREF_KEY_START_WITH_MENU, false);
-    }
     getSavedSoundEnabled() {
         return this.getBool(PREF_KEY_SOUND_ENABLED, DEFAULT_SOUND_ENABLED);
     }
@@ -946,20 +808,11 @@ export class Preferences {
     getSavedUseTrueRandomisation() {
         return this.getBool(PREF_KEY_USE_TRUE_RANDOMISATION, DEFAULT_USE_TRUE_RANDOMISATION);
     }
-    getShowDialogNewGame() {
-        return this.getBool(PREF_KEY_SHOW_DIALOG_NEW_GAME, DEFAULT_SHOW_DIALOG_NEW_GAME);
-    }
-    getShowDialogRedeal() {
-        return this.getBool(PREF_KEY_SHOW_DIALOG_REDEAL, DEFAULT_SHOW_DIALOG_REDEAL);
-    }
     getDisableUndoCosts() {
         return this.getBool(PREF_KEY_DISABLE_UNDO_COSTS, DEFAULT_DISABLE_UNDO_COSTS);
     }
     getDisableHintCosts() {
         return this.getBool(PREF_KEY_DISABLE_HINT_COSTS, DEFAULT_DISABLE_HINT_COSTS);
-    }
-    getHideMenuBar() {
-        return this.getBool(PREF_KEY_HIDE_MENU_BAR, DEFAULT_HIDE_MENU_BAR);
     }
     // -------------------------------------------- shared settings (setters)
     saveKlondikeDrawModeOld() {
@@ -1024,23 +877,11 @@ export class Preferences {
     saveCurrentGame(value) {
         this.setInt(PREF_KEY_CURRENT_GAME, value);
     }
-    saveLastPlayedGame(value) {
-        this.setInt(PREF_KEY_LAST_PLAYED_GAME, value);
-    }
-    saveLocale(locale) {
-        this.setString(PREF_KEY_LANGUAGE, locale);
-    }
     saveKlondikeDrawMode(value) {
         this.setString(PREF_KEY_KLONDIKE_DRAW, value);
     }
     saveForcedTabletLayout(value) {
         this.setBool(PREF_KEY_FORCE_TABLET_LAYOUT, value);
-    }
-    saveHideMenuBar(value) {
-        this.setBool(PREF_KEY_HIDE_MENU_BAR, value);
-    }
-    saveStatisticsHideWinPercentage(value) {
-        this.setBool(PREF_KEY_STATISTICS_HIDE_WIN_PERCENTAGE, value);
     }
     saveBackgroundColor(value) {
         if (this.hasSettingsOnlyForThisGame()) {
@@ -1077,12 +918,6 @@ export class Preferences {
             this.setString(PREF_KEY_MENU_BAR_POS_LANDSCAPE, value);
         }
     }
-    saveMenuColumnsPortrait(value) {
-        this.setString(PREF_KEY_MENU_COLUMNS_PORTRAIT, value);
-    }
-    saveMenuColumnsLandscape(value) {
-        this.setString(PREF_KEY_MENU_COLUMNS_LANDSCAPE, value);
-    }
     saveSingleTapAllGames(value) {
         this.setBool(PREF_KEY_SINGLE_TAP_ALL_GAMES, value);
     }
@@ -1091,12 +926,6 @@ export class Preferences {
     }
     saveLeftHandedMode(value) {
         this.setBool(PREF_KEY_LEFT_HANDED_MODE, value);
-    }
-    putShowDialogNewGame(value) {
-        this.setBool(PREF_KEY_SHOW_DIALOG_NEW_GAME, value);
-    }
-    putShowDialogRedeal(value) {
-        this.setBool(PREF_KEY_SHOW_DIALOG_REDEAL, value);
     }
     putFourColorMode(value) {
         if (this.hasSettingsOnlyForThisGame()) {
@@ -1122,14 +951,6 @@ export class Preferences {
             this.setBool(PREF_KEY_HIDE_SCORE, value);
         }
     }
-    putHideMenuButton(value) {
-        if (this.hasSettingsOnlyForThisGame()) {
-            this.setGameBool(PREF_KEY_HIDE_MENU_BUTTON, value);
-        }
-        else {
-            this.setBool(PREF_KEY_HIDE_MENU_BUTTON, value);
-        }
-    }
     putHideAutoCompleteButton(value) {
         if (this.hasSettingsOnlyForThisGame()) {
             this.setGameBool(PREF_KEY_HIDE_AUTOCOMPLETE_BUTTON, value);
@@ -1138,19 +959,8 @@ export class Preferences {
             this.setBool(PREF_KEY_HIDE_AUTOCOMPLETE_BUTTON, value);
         }
     }
-    /**
-     * Copies the game-specific settings into the per-game store.
-     * Port of `Preferences.copyToGameIndividualSettings()` (Klondike-relevant keys only).
-     *
-     * Reads the *shared* keys directly so a migration still works after
-     * `hasSettingsOnlyForThisGame()` always returns true for a loaded game.
-     */
-    copyToGameIndividualSettings() {
-        this.copySharedCustomizationToThisGame();
-    }
     /** Seeds the current game store from the shared customization keys. */
     copySharedCustomizationToThisGame() {
-        this.setGameBool(PREF_KEY_HIDE_MENU_BUTTON, this.getBool(PREF_KEY_HIDE_MENU_BUTTON, DEFAULT_HIDE_MENU_BUTTON));
         this.setGameBool(PREF_KEY_HIDE_TIME, this.getBool(PREF_KEY_HIDE_TIME, DEFAULT_HIDE_TIME));
         this.setGameBool(PREF_KEY_HIDE_SCORE, this.getBool(PREF_KEY_HIDE_SCORE, DEFAULT_HIDE_SCORE));
         this.setGameBool(PREF_KEY_HIDE_AUTOCOMPLETE_BUTTON, this.getBool(PREF_KEY_HIDE_AUTOCOMPLETE_BUTTON, DEFAULT_HIDE_AUTOCOMPLETE_BUTTON));
@@ -1170,17 +980,8 @@ export class Preferences {
     // ------------------------------------------------------------- new setters
     // The Android app let the preference widgets write straight into SharedPreferences.
     // The port keeps the same behaviour with these small named setters.
-    saveThemeColor(value) {
-        this.setString(PREF_KEY_THEME_COLOR, value);
-    }
-    saveNightMode(value) {
-        this.setString(PREF_KEY_NIGHT_MODE, value);
-    }
     saveDifficulty(value) {
         this.setString(Preferences.getDifficultyKey(Preferences.gameId), value);
-    }
-    saveOrientation(value) {
-        this.setString(PREF_KEY_ORIENTATION, String(value));
     }
     saveMovementSpeed(value) {
         this.setString(PREF_KEY_MOVEMENT_SPEED, value);
@@ -1200,17 +1001,11 @@ export class Preferences {
     saveDoubleTapFoundationFirst(value) {
         this.setBool(PREF_KEY_DOUBLE_TAP_FOUNDATION_FIRST, value);
     }
-    saveImmersiveMode(value) {
-        this.setBool(PREF_KEY_IMMERSIVE_MODE, value);
-    }
     saveAutoStartNewGame(value) {
         this.setBool(PREF_KEY_AUTO_START_NEW_GAME, value);
     }
     saveEnsureMovability(value) {
         this.setBool(PREF_KEY_ENSURE_MOVABILITY, value);
-    }
-    saveStartWithMenu(value) {
-        this.setBool(PREF_KEY_START_WITH_MENU, value);
     }
     saveDisableUndoCosts(value) {
         this.setBool(PREF_KEY_DISABLE_UNDO_COSTS, value);

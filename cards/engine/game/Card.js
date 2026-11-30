@@ -24,11 +24,7 @@
  * (`x`, `y`) that `render/Animate.js` tweens between, which is the canvas equivalent of
  * the Android view animation + `CustomImageView.setDestination()` behaviour.
  */
-import { shared, moveCardToStack, moveCardToStackDefault, OPTION_NO_RECORD, } from './SharedData.js';
-export const ACE = 1;
-export const JOKER = 11;
-export const QUEEN = 12;
-export const KING = 13;
+import { shared } from './SharedData.js';
 const STATE_FACED_DOWN = 0;
 export const STATE_FACED_UP = 1;
 export const STATE_INVISIBLE = 2;
@@ -74,14 +70,6 @@ export class Card {
         this.color = shared.currentGame.cardDrawablesOrder[Math.floor((id % 52) / 13)];
         this.value = (id % 13) + 1;
         this.z = Card.zCounter++;
-    }
-    /** Port of `Card.updateCardDrawableChoice()` — no-op here, render reads the theme live. */
-    static updateCardDrawableChoice() {
-        /* renderer subscribes to theme changes */
-    }
-    /** Port of `Card.updateCardBackgroundChoice()` — no-op here, render reads the theme live. */
-    static updateCardBackgroundChoice() {
-        /* renderer subscribes to theme changes */
     }
     /** Port of `Card.save()`. */
     static save() {
@@ -236,14 +224,8 @@ export class Card {
     getX() {
         return this.x;
     }
-    setX(X) {
-        this.x = X;
-    }
     getY() {
         return this.y;
-    }
-    setY(Y) {
-        this.y = Y;
     }
     getStackId() {
         return this.getStack().getId();
@@ -257,28 +239,9 @@ export class Card {
             this.stack = null;
         }
     }
-    getCardOnTop() {
-        return this.getIndexOnStack() < this.getStack().getSize() - 1
-            ? this.getStack().getCard(this.getIndexOnStack() + 1)
-            : this;
-    }
-    getCardBelow() {
-        return this.getIndexOnStack() === 0 ? this : this.getStack().getCard(this.getIndexOnStack() - 1);
-    }
     bringToFront() {
         if (!shared.stopUiUpdates) {
             this.z = Card.zCounter++;
         }
-    }
-    removeFromGame() {
-        this.renderHidden = true;
-        this.invisible = true;
-        moveCardToStack(this, shared.currentGame.offScreenStack, OPTION_NO_RECORD);
-    }
-    addBackToGame(moveTo) {
-        this.invisible = false;
-        this.flipUp();
-        this.renderHidden = false;
-        moveCardToStackDefault(this, moveTo);
     }
 }

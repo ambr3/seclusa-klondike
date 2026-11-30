@@ -270,8 +270,4 @@ export class Sounds {
         this.voices.clear();
         this.pool.clear();
     }
-
-    isLoaded() {
-        return this.ready;
-    }
 }

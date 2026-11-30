@@ -96,8 +96,7 @@ html[data-full-page="on"] .game-foot {
     font-size: 1.05rem;
 }
 
-.stand-sheet p,
-.stand-sheet li {
+.stand-sheet p {
     margin: 0 0 8px;
 }
 
@@ -108,8 +107,7 @@ html[data-full-page="on"] .game-foot {
     margin: 8px 0 12px;
 }
 
-.stand-sheet button,
-.stand-sheet a.stand-link {
+.stand-sheet button {
     min-height: 44px;
     padding: 8px 12px;
     border-radius: 999px;

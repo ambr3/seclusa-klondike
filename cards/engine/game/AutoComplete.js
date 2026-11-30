@@ -32,13 +32,11 @@ const DELTA_TIME = 5; // will be decreased on every call by this number
 const MIN_TIME = 50; // minimum to avoid errors
 export class AutoComplete extends HelperCardMovement {
     currentTime = START_TIME;
-    isFinished = false;
     phase = 1;
     buttonShown = false;
     start() {
         this.hideButton();
         this.phase = 1;
-        this.isFinished = false;
         this.currentTime = START_TIME;
         super.start();
     }
@@ -109,13 +107,6 @@ export class AutoComplete extends HelperCardMovement {
         shared.gameLogic.testIfWon();
     }
     haltCondition() {
-        return shared.animate.cardIsAnimating() && (this.phase === 1 || this.isFinished);
-    }
-    /** Kept for parity with the Java field, which the win flow also touched. */
-    getIsFinished() {
-        return this.isFinished;
-    }
-    setIsFinished(value) {
-        this.isFinished = value;
+        return shared.animate.cardIsAnimating() && this.phase === 1;
     }
 }

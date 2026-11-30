@@ -37,21 +37,14 @@ export class RecordList {
     reset() {
         this.entries = [];
     }
-    clear() {
-        this.scheduler.cancelPending();
-    }
     static maxRecords = 20;
     /** Adds the cards; origin is the current stack of each card. */
     add(cards) {
-        this.push(newEntry(cards, null, null));
-    }
-    /** Adds the cards with a single origin stack. */
-    addWithOrigin(cards, origin) {
-        this.push(newEntry(cards, origin, null));
+        this.push(newEntry(cards, null));
     }
     /** Adds the cards with one origin stack per card. */
     addWithOrigins(cards, origins) {
-        this.push(newEntry(cards, null, origins));
+        this.push(newEntry(cards, origins));
     }
     push(entry) {
         if (RecordList.maxRecords <= 0) {
@@ -68,7 +61,7 @@ export class RecordList {
      */
     addToLastEntry(cards, origins) {
         if (this.entries.length === 0) {
-            this.push(newEntry(cards, null, origins));
+            this.push(newEntry(cards, origins));
         }
         else {
             addInFront(this.entries[this.entries.length - 1], cards, origins);
@@ -124,11 +117,6 @@ export class RecordList {
             this.entries.push(loadEntry(String(i)));
         }
     }
-    deleteLast() {
-        if (this.entries.length > 0) {
-            this.entries.pop();
-        }
-    }
     hasMoreToUndo() {
         if (this.entries.length === 0) {
             this.working = false;
@@ -167,15 +155,9 @@ export class RecordList {
             this.scheduler.post(() => this.handleMessage(), 100);
         }
     }
-    getCurrentCards(entry) {
-        return entry.currentCards;
-    }
-    getCurrentOrigins(entry) {
-        return entry.currentOrigins;
-    }
 }
 // -------------------------------------------------------------- entry helpers
-function newEntry(cards, singleOrigin, origins) {
+function newEntry(cards, origins) {
     const entry = {
         moveOrder: [],
         currentCards: [],
@@ -184,17 +166,9 @@ function newEntry(cards, singleOrigin, origins) {
         alreadyDecremented: false,
     };
     entry.currentCards = cards.slice();
-    if (singleOrigin !== null) {
-        for (let i = 0; i < entry.currentCards.length; i++) {
-            entry.currentOrigins.push(singleOrigin);
-            entry.moveOrder.push(0);
-        }
-    }
-    else {
-        entry.currentOrigins = (origins ?? cards.map((c) => c.getStack())).slice();
-        for (let i = 0; i < entry.currentCards.length; i++) {
-            entry.moveOrder.push(0);
-        }
+    entry.currentOrigins = (origins ?? cards.map((c) => c.getStack())).slice();
+    for (let i = 0; i < entry.currentCards.length; i++) {
+        entry.moveOrder.push(0);
     }
     return entry;
 }
