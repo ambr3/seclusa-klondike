@@ -238,7 +238,7 @@ function loadEntry(pos) {
         // compatibility with the older way of saving: one flip card only
         const flipCardID = shared.prefs.getSavedFlipCardId(pos);
         const flipCard = shared.cards[flipCardID];
-        if (flipCardID > 0 && flipCard !== undefined) {
+        if (flipCardID >= 0 && flipCard !== undefined) {
             entry.flipCards.push(flipCard);
         }
     }

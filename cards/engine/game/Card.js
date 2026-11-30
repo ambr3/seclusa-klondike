@@ -111,6 +111,9 @@ export class Card {
                     shared.cards[i].invisible = true;
                     break;
                 default:
+                    shared.cards[i].flipDown();
+                    shared.cards[i].invisible = false;
+                    shared.cards[i].renderHidden = false;
                     break;
             }
         }

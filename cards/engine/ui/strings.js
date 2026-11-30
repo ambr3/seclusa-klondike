@@ -113,6 +113,7 @@ export const strings = {
     manual_scoring: 'Scoring',
     manual_main_menu: 'Main menu',
     manual_ui: 'User interface',
+    manual_bonus_title: 'Bonus',
     manual_bonus: 'After winning a game, you get a bonus: The faster you win, the higher the bonus will be.',
     manual_open_google_play: 'Open Google Play',
     manual_open_github: 'Open GitHub Repo',
@@ -282,7 +283,7 @@ export const strings = {
     settings_pyramid_difficulty_2: 'Hard: Game is won when tableau and stock are empty',
     settings_pyramid_auto_move_text: 'Automatically move Kings to the waste, when possible',
 
-    settings_restart_game: 'The game of "%s" is restarted, to apply the settings.',
+    settings_restart_game: 'The next game of "%s" will use these settings.',
     settings_sounds_title: 'Sounds',
     settings_sounds_text: 'Turn the game sounds on or off',
     settings_sound: 'Enable sounds',

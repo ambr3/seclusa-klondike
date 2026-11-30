@@ -545,7 +545,14 @@ export class Preferences {
         return this.getGameInt(PREF_KEY_GAME_NUMBER_OF_WON_GAMES, 0);
     }
     getSavedEnsureMovabilityMinMoves() {
-        return this.getGameInt(PREF_KEY_ENSURE_MOVABILITY_MIN_MOVES, DEFAULT_ENSURE_MOVABILITY_MIN_MOVES);
+        const n = this.getGameInt(PREF_KEY_ENSURE_MOVABILITY_MIN_MOVES, DEFAULT_ENSURE_MOVABILITY_MIN_MOVES);
+        if (n < 0) {
+            return 0;
+        }
+        if (n > 50) {
+            return 50;
+        }
+        return n;
     }
     static getDifficultyKey(sharedPrefName) {
         return 'difficulty_' + sharedPrefName;

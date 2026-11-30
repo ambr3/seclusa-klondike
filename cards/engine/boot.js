@@ -27,8 +27,7 @@
  *   - the game class is injected. The PWA hard-coded `new Klondike()`; this build hosts
  *     two games, so `games/klondike/index.html` passes Klondike and `games/pyramid/`
  *     passes Pyramid.
- *   - no service worker. The app-level `sw.js` owns caching for the whole umbrella app,
- *     and registering a second one from inside the frame would fight with it.
+ *   - the page's own `sw.js` is registered by `stand.js`, not from this module.
  *   - no CSS import. The host page links the stylesheets; there is no bundler to
  *     resolve `import './theme.css'`.
  *   - the asset base is a plain relative path instead of `import.meta.env.BASE_URL`.

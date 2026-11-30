@@ -102,23 +102,76 @@ function resolveCache() {
         }));
 }
 
+const SHELL_SET = new Set(SHELL);
+const NETWORK_TIMEOUT_MS = 12000;
+
+function requestRel(url) {
+    const base = new URL("./", self.location);
+    if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) return null;
+    let rel = url.pathname.slice(base.pathname.length);
+    if (rel === "" || rel.endsWith("/")) rel += "index.html";
+    return "./" + rel;
+}
+
+function matchCached(cache, req) {
+    return cache.match(req).then((hit) => {
+        if (hit) return hit;
+        const rel = requestRel(new URL(req.url));
+        if (!rel) return undefined;
+        return cache.match(new URL(rel, self.location).href);
+    });
+}
+
+function putShell(cache, rel, res) {
+    return cache.put(new URL(rel, self.location).href, res.clone()).catch(() => undefined);
+}
+
+function fromNetwork(req, cache) {
+    const url = new URL(req.url);
+    const rel = requestRel(url);
+    const shell = rel !== null && SHELL_SET.has(rel) && url.search === "";
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), NETWORK_TIMEOUT_MS);
+    return fetch(req, { signal: controller.signal }).then((res) => {
+        clearTimeout(timer);
+        if (res && res.ok && shell) {
+            return putShell(cache, rel, res).then(() => res);
+        }
+        if (res && res.ok) return res;
+        return matchCached(cache, req).then((hit) => hit || res);
+    }).catch(() => {
+        clearTimeout(timer);
+        return matchCached(cache, req).then((hit) => {
+            if (hit) return hit;
+            if (req.mode === "navigate") {
+                return cache.match("./offline.html").then((page) => page || Response.error());
+            }
+            return Response.error();
+        });
+    });
+}
+
 self.addEventListener("install", (event) => {
-    event.waitUntil(resolveCache().then((name) => caches.open(name).then((cache) => cache.addAll(SHELL))));
+    event.waitUntil(resolveCache().then((name) => caches.open(name).then((cache) => cache.addAll(SHELL))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
     event.waitUntil(resolveCache().then((name) => caches.keys().then((keys) => Promise.all(
         keys.filter((key) => key.indexOf(PREFIX) === 0 && key !== name).map((key) => caches.delete(key))
-    ))));
+    )).then(() => self.clients.claim())));
 });
+
+const handling = new Set();
 
 self.addEventListener("fetch", (event) => {
     const req = event.request;
     if (req.method !== "GET") return;
+    if (req.cache === "only-if-cached" && req.mode !== "same-origin") return;
     const url = new URL(req.url);
     if (url.origin !== self.location.origin) return;
-    event.respondWith(resolveCache().then((name) => caches.open(name).then((cache) => fetch(req).then((res) => {
-        if (res && res.ok) cache.put(req, res.clone());
-        return res;
-    }).catch(() => cache.match(req).then((hit) => hit || cache.match("./offline.html"))))));
+    if (handling.has(url.href)) return;
+    handling.add(url.href);
+    event.respondWith(resolveCache().then((name) => caches.open(name).then((cache) => fromNetwork(req, cache))).finally(() => {
+        handling.delete(url.href);
+    }));
 });

@@ -68,7 +68,7 @@ export class ManualScreen {
             case 'start':
                 this.body.appendChild(el('h2', undefined, strings.manual_startpage));
                 this.body.appendChild(paragraphs(strings.manual_startpage_text));
-                this.body.appendChild(el('h2', undefined, strings.manual_bonus));
+                this.body.appendChild(el('h2', undefined, strings.manual_bonus_title));
                 this.body.appendChild(paragraphs(strings.manual_bonus));
                 break;
             case 'ui':

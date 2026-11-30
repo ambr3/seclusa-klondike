@@ -537,7 +537,7 @@ export class GameManager {
         shared.animate.layoutWidth = playfield.width;
         shared.animate.layoutHeight = playfield.height;
         this.root.style.setProperty('--card-width', Card.width + 'px');
-        shared.scores.load();
+        shared.scores.output();
         this.updateLimitedRecyclesCounter();
     }
     /** `GameManager.updateGameLayout()` — re-apply the layout and redraw without animation. */

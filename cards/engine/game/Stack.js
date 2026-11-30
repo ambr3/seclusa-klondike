@@ -192,8 +192,15 @@ export class Stack {
              * and then walked by `runSpacing`, which is a hang wearing a game's clothes.
              * One card per deck is the most a stack can physically hold.
              */
-            if (card === undefined || this.currentCards.length >= shared.cards.length) {
+            if (card === undefined || this.currentCards.includes(card) || this.currentCards.length >= shared.cards.length) {
                 continue;
+            }
+            const previous = card.getStack();
+            if (previous != null && previous !== this) {
+                const index = previous.currentCards.indexOf(card);
+                if (index >= 0) {
+                    previous.currentCards.splice(index, 1);
+                }
             }
             this.addCard(card);
         }

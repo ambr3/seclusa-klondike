@@ -93,6 +93,9 @@ export class Game {
     }
     /** Does stuff on game reset. */
     reset() {
+        if (this.recyclesPrefKey) {
+            this.setNumberOfRecycles(this.recyclesPrefKey, this.recyclesPrefDefault);
+        }
         if (this.hasLimitedRecyclesFlag) {
             this.recycleCounter = 0;
             this.recycleCounterCallback?.();
@@ -637,7 +640,7 @@ export class Game {
         shared.prefs.saveRedealCount(this.recycleCounter);
     }
     loadRecycleCount() {
-        this.recycleCounter = shared.prefs.getSavedRecycleCounter(this.totalRecycles);
+        this.recycleCounter = shared.prefs.getSavedRecycleCounter(0);
         this.recycleCounterCallback?.();
     }
     hasArrow() {
@@ -688,6 +691,8 @@ export class Game {
         this.recycleCounterCallback = callback;
     }
     setNumberOfRecycles(key, defaultValue) {
+        this.recyclesPrefKey = key;
+        this.recyclesPrefDefault = defaultValue;
         const recycles = shared.prefs.getSavedNumberOfRecycles(key, defaultValue);
         this.setLimitedRecycles(recycles);
         this.recycleCounterCallback?.();

@@ -88,6 +88,7 @@ export class GameLogic {
         if (this.won && shared.prefs.hasSavedWon()) {
             this.setWonAndReloaded();
         }
+        shared.scores.load();
         shared.animate.reset();
         shared.autoComplete.hideButton();
         if (!withoutMovement) {
@@ -150,6 +151,20 @@ export class GameLogic {
                 Card.load();
                 for (const stack of shared.stacks) {
                     stack.load(withoutMovement);
+                }
+                const placed = new Set();
+                for (const stack of shared.stacks) {
+                    for (const card of stack.currentCards) {
+                        placed.add(card);
+                    }
+                }
+                if (placed.size !== shared.cards.length && shared.currentGame.hasMainStack()) {
+                    const main = shared.currentGame.getMainStack();
+                    for (const card of shared.cards) {
+                        if (!placed.has(card)) {
+                            main.addCard(card);
+                        }
+                    }
                 }
                 this.loadRandomCards();
                 this.checkForAutoCompleteButton(withoutMovement);
@@ -377,8 +392,21 @@ export class GameLogic {
     }
     loadRandomCards() {
         const list = shared.prefs.getSavedRandomCards();
-        for (let i = 0; i < this.randomCards.length && i < list.length; i++) {
-            this.randomCards[i] = shared.cards[list[i]];
+        if (list.length !== this.randomCards.length) {
+            return;
+        }
+        const seen = new Set();
+        const next = [];
+        for (const id of list) {
+            const card = shared.cards[id];
+            if (card === undefined || seen.has(id)) {
+                return;
+            }
+            seen.add(id);
+            next.push(card);
+        }
+        for (let i = 0; i < next.length; i++) {
+            this.randomCards[i] = next[i];
         }
     }
     incrementPlayedGames() {

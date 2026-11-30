@@ -52,8 +52,9 @@ export class MovingCards {
     }
     /** Moves the cards to the new location. */
     move(X, Y) {
-        for (const card of this.currentCards) {
-            card.setLocationWithoutMovement(X - this.offsetX, Y - this.offsetY + this.currentCards.indexOf(card) * (StackClass.defaultSpacing / 2));
+        const cards = this.currentCards;
+        for (let i = 0; i < cards.length; i++) {
+            cards[i].setLocationWithoutMovement(X - this.offsetX, Y - this.offsetY + i * (StackClass.defaultSpacing / 2));
         }
     }
     moveStarted(X, Y) {

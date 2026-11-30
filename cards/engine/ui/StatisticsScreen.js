@@ -142,12 +142,12 @@ export class StatisticsScreen {
         let any = false;
         for (let i = 0; i < MAX_SAVED_SCORES; i++) {
             const score = shared.scores[source](i, 0);
-            if (score === 0) {
+            const time = shared.scores[source](i, 1);
+            const date = shared.scores[source](i, 2);
+            if (score === 0 && date === 0) {
                 continue;
             }
             any = true;
-            const time = shared.scores[source](i, 1);
-            const date = shared.scores[source](i, 2);
             const row = el('tr');
             row.appendChild(el('td', undefined, `${score}${shared.currentGame.isPointsInDollar() ? ' $' : ''}`));
             row.appendChild(el('td', undefined, new Date(date).toLocaleDateString()));

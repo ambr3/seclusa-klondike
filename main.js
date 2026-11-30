@@ -11,4 +11,12 @@
 import { Klondike } from './Klondike.js';
 import { boot } from './cards/engine/boot.js';
 
-boot(Klondike, 'cards/', 'Klondike');
+try {
+    boot(Klondike, 'cards/', 'Klondike');
+}
+catch {
+    const app = document.getElementById('app');
+    if (app) {
+        app.textContent = 'Klondike could not start. Reload the page.';
+    }
+}

@@ -79,7 +79,10 @@ export class Bitmaps {
                 this.cells.clear();
                 resolve(image);
             };
-            image.onerror = () => reject(new Error(`Failed to load ${file}.png`));
+            image.onerror = () => {
+                this.loaded.delete(file);
+                reject(new Error(`Failed to load ${file}.png`));
+            };
             image.src = this.path(file);
         });
         this.loaded.set(file, promise);

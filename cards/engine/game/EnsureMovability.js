@@ -32,6 +32,7 @@
 import { shared, moveToStackSingle } from './SharedData.js';
 import * as DifficultyPolicy from './DifficultyPolicy.js';
 const MAX_DEALS = 2000;
+const MAX_MOVES_PER_DEAL = 200;
 export class EnsureMovability {
     searchHook;
     paused = false;
@@ -103,6 +104,9 @@ export class EnsureMovability {
                 else if (won) {
                     // Easy can win with a poor opening — keep it as fallback, then redeal
                     nextTry(true);
+                }
+                else if (counter >= MAX_MOVES_PER_DEAL) {
+                    nextTry(false);
                 }
                 else {
                     const cardAndStack = shared.currentGame.hintTest([]);
