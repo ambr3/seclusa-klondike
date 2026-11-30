@@ -13,6 +13,7 @@
     var copy = window.STAND_COPY || {};
     var KEY_SOUND = "ssc.pref_key_sound_enabled";
     var KEY_NIGHT = "ssc.pref_key_night_mode";
+    var KEY_FULL = "ssc.pref_key_full_page";
     var NIGHTS = ["system", "light", "dark"];
 
     function read(key, fallback) {
@@ -61,6 +62,38 @@
 
     var sheet = null;
     var scrim = null;
+    var fullTab = null;
+
+    function fullPageOn() {
+        return read(KEY_FULL, "false") === "true";
+    }
+
+    function applyFullPage(on) {
+        if (on) document.documentElement.setAttribute("data-full-page", "on");
+        else document.documentElement.removeAttribute("data-full-page");
+        if (fullTab) fullTab.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+
+    function requestFullScreen(on) {
+        var node = document.documentElement;
+        var active = document.fullscreenElement || document.webkitFullscreenElement;
+        var done = on
+            ? (node.requestFullscreen || node.webkitRequestFullscreen)
+            : (document.exitFullscreen || document.webkitExitFullscreen);
+        if (!done) return;
+        if (on && active) return;
+        if (!on && !active) return;
+        Promise.resolve(done.call(on ? node : document)).catch(function () {});
+    }
+
+    function setFullPage(on) {
+        write(KEY_FULL, on ? "true" : "false");
+        applyFullPage(on);
+        requestFullScreen(on);
+        window.dispatchEvent(new Event("resize"));
+    }
+
+    applyFullPage(fullPageOn());
 
     function close() {
         if (sheet) sheet.remove();
@@ -130,18 +163,11 @@
             sheet.appendChild(el("p", null, "Version " + versionMeta.content));
         }
 
-        sheet.appendChild(el("h2", null, "Fullscreen"));
+        sheet.appendChild(el("h2", null, "Full page"));
         var full = el("div", "stand-row");
-        var fullOn = !!(document.fullscreenElement || document.webkitFullscreenElement);
-        full.appendChild(choice(fullOn ? "Fullscreen on" : "Fullscreen off", fullOn, function () {
-            var node = document.documentElement;
-            var active = document.fullscreenElement || document.webkitFullscreenElement;
-            var done = active
-                ? (document.exitFullscreen || document.webkitExitFullscreen)
-                : (node.requestFullscreen || node.webkitRequestFullscreen);
-            if (done) {
-                Promise.resolve(done.call(active ? document : node)).catch(function () {});
-            }
+        var pageOn = fullPageOn();
+        full.appendChild(choice(pageOn ? "Full page on" : "Full page off", pageOn, function () {
+            setFullPage(!pageOn);
             close();
         }));
         sheet.appendChild(full);
@@ -156,7 +182,20 @@
         button.setAttribute("aria-label", "App settings");
         if (copy.corner) button.setAttribute("data-corner", copy.corner);
         button.addEventListener("click", open);
-        document.body.appendChild(button);
+
+        fullTab = el("button", "stand-full", "Full page");
+        fullTab.type = "button";
+        fullTab.setAttribute("aria-pressed", fullPageOn() ? "true" : "false");
+        fullTab.setAttribute("aria-label", "Full page");
+        fullTab.addEventListener("click", function () {
+            setFullPage(!fullPageOn());
+        });
+
+        var corner = el("div", "stand-corner");
+        if (copy.corner) corner.setAttribute("data-corner", copy.corner);
+        corner.appendChild(button);
+        corner.appendChild(fullTab);
+        document.body.appendChild(corner);
         document.addEventListener("keydown", function (event) {
             if (event.key === "Escape") close();
         });

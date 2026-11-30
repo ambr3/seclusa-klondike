@@ -157,6 +157,7 @@ function isFoundation(card) {
 describe('GameManager grab offset', () => {
     beforeEach(() => {
         setupGame(VIEWPORT);
+        shared.prefs.saveSingleTapAllGames(false);
 
         root = document.createElement('div');
         Object.assign(root.style, {

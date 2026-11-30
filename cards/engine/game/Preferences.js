@@ -187,8 +187,8 @@ export const DEFAULT_HIDE_AUTOCOMPLETE_BUTTON = false;
 export const DEFAULT_SETTINGS_ONLY_FOR_THIS_GAME = true;
 export const DEFAULT_HIDE_MENU_BUTTON = false;
 export const DEFAULT_IMMERSIVE_MODE = false;
-export const DEFAULT_DISABLE_UNDO_COSTS = false;
-export const DEFAULT_DISABLE_HINT_COSTS = false;
+export const DEFAULT_DISABLE_UNDO_COSTS = true;
+export const DEFAULT_DISABLE_HINT_COSTS = true;
 export const DEFAULT_SHOW_DIALOG_NEW_GAME = true;
 export const DEFAULT_SHOW_DIALOG_REDEAL = true;
 export const DEFAULT_LEFT_HANDED_MODE = false;
@@ -222,7 +222,7 @@ export const DEFAULT_AUTO_START_NEW_GAME = true;
 export const DEFAULT_FORCE_TABLET_LAYOUT = false;
 export const DEFAULT_HIDE_TIME = false;
 export const DEFAULT_HIDE_SCORE = false;
-export const DEFAULT_SINGLE_TAP_ALL_GAMES = false;
+export const DEFAULT_SINGLE_TAP_ALL_GAMES = true;
 export const DEFAULT_KLONDIKE_LIMITED_RECYCLES = false;
 export const DEFAULT_USE_TRUE_RANDOMISATION = false;
 export const MAX_SAVED_SCORES = 10;
@@ -335,8 +335,19 @@ function parseFloatSafe(value, fallback) {
 /**
  * Port of `Preferences`. Two logical stores, mirroring `savedSharedData` / `savedGameData`.
  */
+const PREF_KEY_PLAY_DEFAULTS_APPLIED = 'pref_key_play_defaults_applied';
+
 export class Preferences {
     static gameId = DEFAULT_GAME_ID;
+    constructor() {
+        if (this.hasShared(PREF_KEY_PLAY_DEFAULTS_APPLIED)) {
+            return;
+        }
+        this.saveDisableUndoCosts(true);
+        this.saveDisableHintCosts(true);
+        this.saveSingleTapAllGames(true);
+        this.setBool(PREF_KEY_PLAY_DEFAULTS_APPLIED, true);
+    }
     sharedStore = new Store();
     gameStore = new Store();
     // ------------------------------------------------- raw shared-data accessors
