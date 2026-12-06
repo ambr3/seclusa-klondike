@@ -201,6 +201,77 @@ describe('Klondike stock', () => {
     });
 });
 
+describe('Klondike limited recycles', () => {
+    function cycleStockOnce() {
+        let guard = 0;
+        while (shared.stacks[14].getSize() > 0 && guard++ < 100) {
+            shared.currentGame.mainStackTouch();
+        }
+        return shared.currentGame.mainStackTouch();
+    }
+
+    beforeEach(() => setupGame());
+
+    it('keeps recycles unlimited across deal and redeal when the setting is off', () => {
+        expect(shared.prefs.getSavedKlondikeLimitedRecycles()).toBe(false);
+        expect(shared.currentGame.hasLimitedRecycles()).toBe(false);
+
+        shared.gameLogic.redeal();
+        expect(shared.currentGame.hasLimitedRecycles()).toBe(false);
+
+        // Default recycle amount is 3; unlimited mode must allow more than 3 passes.
+        for (let pass = 0; pass < 4; pass++) {
+            expect(cycleStockOnce()).toBe(2);
+        }
+    });
+
+    it('reloads the recycle limit on redeal and updates badge visibility when enabled', () => {
+        shared.prefs.saveKlondikeLimitedRecycles(true);
+        shared.prefs.saveNumberOfRecycles('pref_key_klondike_number_of_recycles', '2');
+        shared.gameLogic.toggleRecycles(true);
+
+        let badgeUpdates = 0;
+        shared.uiHooks.updateLimitedRecyclesCounter = () => {
+            badgeUpdates++;
+        };
+
+        shared.gameLogic.redeal();
+        expect(shared.currentGame.hasLimitedRecycles()).toBe(true);
+        expect(shared.currentGame.hidesRecycleCounter()).toBe(false);
+        expect(shared.currentGame.getRemainingNumberOfRecycles()).toBe(2);
+        expect(badgeUpdates).toBe(1);
+
+        expect(cycleStockOnce()).toBe(2);
+        expect(shared.currentGame.getRemainingNumberOfRecycles()).toBe(1);
+        expect(cycleStockOnce()).toBe(2);
+        expect(shared.currentGame.getRemainingNumberOfRecycles()).toBe(0);
+        expect(cycleStockOnce()).toBe(0);
+
+        // Changing the amount to 0 hides the counter on the next redeal.
+        shared.prefs.saveNumberOfRecycles('pref_key_klondike_number_of_recycles', '0');
+        shared.gameLogic.redeal();
+        expect(shared.currentGame.hasLimitedRecycles()).toBe(true);
+        expect(shared.currentGame.hidesRecycleCounter()).toBe(true);
+        expect(badgeUpdates).toBe(2);
+    });
+
+    it('resets the used recycle count on redeal even while limited recycles are off', () => {
+        shared.prefs.saveKlondikeLimitedRecycles(true);
+        shared.gameLogic.toggleRecycles(true);
+        expect(cycleStockOnce()).toBe(2);
+        expect(shared.currentGame.getRemainingNumberOfRecycles()).toBe(2);
+
+        shared.prefs.saveKlondikeLimitedRecycles(false);
+        shared.gameLogic.toggleRecycles(false);
+        shared.gameLogic.redeal();
+        expect(shared.currentGame.hasLimitedRecycles()).toBe(false);
+
+        shared.prefs.saveKlondikeLimitedRecycles(true);
+        shared.gameLogic.toggleRecycles(true);
+        expect(shared.currentGame.getRemainingNumberOfRecycles()).toBe(3);
+    });
+});
+
 describe('Klondike hints and win detection', () => {
     beforeEach(() => setupGame());
 

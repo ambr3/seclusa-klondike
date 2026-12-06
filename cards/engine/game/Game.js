@@ -88,10 +88,17 @@ export class Game {
     /** Does stuff on game reset. */
     reset() {
         if (this.recyclesPrefKey) {
-            this.setNumberOfRecycles(this.recyclesPrefKey, this.recyclesPrefDefault);
+            const recycles = shared.prefs.getSavedNumberOfRecycles(this.recyclesPrefKey, this.recyclesPrefDefault);
+            if (recycles >= 0) {
+                this.totalRecycles = recycles;
+                this.hideRecycleCounterFlag = recycles === 0;
+            }
+            else {
+                this.hasLimitedRecyclesFlag = false;
+            }
         }
+        this.recycleCounter = 0;
         if (this.hasLimitedRecyclesFlag) {
-            this.recycleCounter = 0;
             this.recycleCounterCallback?.();
         }
     }

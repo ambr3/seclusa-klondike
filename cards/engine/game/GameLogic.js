@@ -259,6 +259,9 @@ export class GameLogic {
         shared.recordList.reset();
         shared.timer.reset();
         shared.autoComplete.hideButton();
+        if (!shared.stopUiUpdates) {
+            shared.uiHooks.updateLimitedRecyclesCounter?.();
+        }
         for (const stack of shared.stacks) {
             stack.reset();
         }
