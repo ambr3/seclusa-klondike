@@ -73,10 +73,9 @@ function showGame(gameId) {
     destroyScreen();
     currentScreen = 'game';
 
-    const prefs = new Preferences();
-    prefs.saveCurrentGame(0);
     // PORT: select the per-game localStorage namespace before anything reads a game value.
     Preferences.setGameId(gameId);
+    const prefs = new Preferences();
     // Seed this game's per-game store from any legacy shared keys once.
     prefs.ensureSettingsOnlyForThisGame();
 
