@@ -101,13 +101,8 @@ export class Animate {
                     break;
                 }
                 case 'flip': {
-                    // scaleX 1 -> 0 (or 0 -> 1) over 100 ms, then the other half
-                    if (anim.flipMode) {
-                        card.renderScaleX = raw < 0.5 ? 1 - raw * 2 : (raw - 0.5) * 2;
-                    }
-                    else {
-                        card.renderScaleX = raw < 0.5 ? raw * 2 : 1 - (raw - 0.5) * 2;
-                    }
+                    // scaleX 1 -> 0 over 100 ms, then 0 -> 1 over 100 ms (both flip-up and flip-down)
+                    card.renderScaleX = raw < 0.5 ? 1 - raw * 2 : (raw - 0.5) * 2;
                     if (raw >= 1) {
                         finished.push(card);
                     }
@@ -158,13 +153,11 @@ export class Animate {
             case 'hintFade':
                 if (anim.flipMode === false) {
                     // end of fade-out: restore the old position and fade back in
+                    card.returnToOldLocation();
                     card.renderHidden = true;
                     this.startFade(card, true);
                 }
                 else {
-                    card.returnToOldLocation();
-                    card.renderX = card.x;
-                    card.renderY = card.y;
                     card.renderHidden = false;
                     card.renderAlpha = 1;
                 }
@@ -197,11 +190,15 @@ export class Animate {
     /** `Animate.reset()` / `CustomImageView.stopAnim()`. */
     reset() {
         for (const [card, anim] of this.animations) {
-            if (anim.phase === 'move' || anim.phase === 'win' || anim.phase === 'hint') {
+            if (anim.phase === 'move' || anim.phase === 'win') {
                 card.x = anim.toX;
                 card.y = anim.toY;
                 card.renderX = anim.toX;
                 card.renderY = anim.toY;
+            }
+            else if (anim.phase === 'hint' || anim.phase === 'hintFade') {
+                card.returnToOldLocation();
+                card.renderHidden = false;
             }
             card.renderScaleX = 1;
             card.renderAlpha = 1;
@@ -233,9 +230,6 @@ export class Animate {
      * Port of `Animate.moveCardSlow(Card, float, float)`.
      */
     moveCardSlow(card, pX, pY) {
-        if (card.isInvisible()) {
-            return;
-        }
         const distance = Math.trunc(Math.sqrt(Math.pow(pX - card.x, 2) + Math.pow(pY - card.y, 2)));
         const duration = Math.max(1, Math.trunc((distance * 100) / Card.width));
         this.animations.set(card, {

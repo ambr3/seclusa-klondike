@@ -33,6 +33,8 @@ import { shared, moveToStackSingle } from './SharedData.js';
 import * as DifficultyPolicy from './DifficultyPolicy.js';
 const MAX_DEALS = 2000;
 const MAX_MOVES_PER_DEAL = 200;
+const FRAME_BUDGET_MS = 12;
+const MAX_STEPS_PER_FRAME = 1500;
 export class EnsureMovability {
     searchHook;
     paused = false;
@@ -92,61 +94,72 @@ export class EnsureMovability {
                 return;
             }
             let finished = false;
-            if (dealCounter > MAX_DEALS) {
-                restoreBestDeal();
-                finished = true;
-            }
-            else {
-                const won = shared.currentGame.winTest();
-                if (DifficultyPolicy.isDealAcceptable(difficulty, counter, won, openingMoves, expertMinMoves)) {
+            const deadline = performance.now() + FRAME_BUDGET_MS;
+            let steps = 0;
+            while (!finished && !this.cancelled && steps < MAX_STEPS_PER_FRAME) {
+                steps++;
+                if (dealCounter > MAX_DEALS) {
+                    restoreBestDeal();
                     finished = true;
                 }
-                else if (won) {
-                    // Easy can win with a poor opening — keep it as fallback, then redeal
-                    nextTry(true);
-                }
-                else if (counter >= MAX_MOVES_PER_DEAL) {
-                    nextTry(false);
-                }
                 else {
-                    const cardAndStack = shared.currentGame.hintTest([]);
-                    if (cardAndStack !== null) {
-                        const destination = cardAndStack.stack;
-                        const card = cardAndStack.card;
-                        const origin = card.getStack();
-                        const startIndex = card.getIndexOnStack();
-                        const cardsToMove = [];
-                        for (let l = startIndex; l < origin.getSize(); l++) {
-                            cardsToMove.push(origin.getCard(l));
-                        }
-                        moveToStackSingle(cardsToMove, destination, 0);
-                        if (origin.getSize() > 0 &&
-                            origin.getId() <= shared.currentGame.getLastTableauId() &&
-                            !origin.getTopCard().isUp()) {
-                            origin.getTopCard().flip();
-                        }
-                        shared.currentGame.testAfterMove();
-                        mainStackAlreadyFlipped = false;
-                        counter++;
-                        // Fast-accept Medium/custom once the move floor is reached
-                        if (counter >= this.minPossibleMovements &&
-                            DifficultyPolicy.isDealAcceptable(difficulty, counter, false, openingMoves, expertMinMoves)) {
-                            finished = true;
-                        }
+                    const won = shared.currentGame.winTest();
+                    if (DifficultyPolicy.isDealAcceptable(difficulty, counter, won, openingMoves, expertMinMoves)) {
+                        finished = true;
                     }
-                    else if (shared.currentGame.hasMainStack()) {
-                        const result = shared.currentGame.mainStackTouch();
-                        if (result === 0 || (result === 2 && mainStackAlreadyFlipped)) {
-                            nextTry(false);
-                        }
-                        else if (result === 2) {
-                            mainStackAlreadyFlipped = true;
-                        }
+                    else if (won) {
+                        // Easy can win with a poor opening — keep it as fallback, then redeal
+                        nextTry(true);
                     }
-                    else {
+                    else if (counter >= MAX_MOVES_PER_DEAL) {
                         nextTry(false);
                     }
+                    else {
+                        const cardAndStack = shared.currentGame.hintTest([]);
+                        if (cardAndStack !== null) {
+                            const destination = cardAndStack.stack;
+                            const card = cardAndStack.card;
+                            const origin = card.getStack();
+                            const startIndex = card.getIndexOnStack();
+                            const cardsToMove = [];
+                            for (let l = startIndex; l < origin.getSize(); l++) {
+                                cardsToMove.push(origin.getCard(l));
+                            }
+                            moveToStackSingle(cardsToMove, destination, 0);
+                            if (origin.getSize() > 0 &&
+                                origin.getId() <= shared.currentGame.getLastTableauId() &&
+                                !origin.getTopCard().isUp()) {
+                                origin.getTopCard().flip();
+                            }
+                            shared.currentGame.testAfterMove();
+                            mainStackAlreadyFlipped = false;
+                            counter++;
+                            // Fast-accept Medium/custom once the move floor is reached
+                            if (counter >= this.minPossibleMovements &&
+                                DifficultyPolicy.isDealAcceptable(difficulty, counter, false, openingMoves, expertMinMoves)) {
+                                finished = true;
+                            }
+                        }
+                        else if (shared.currentGame.hasMainStack()) {
+                            const result = shared.currentGame.mainStackTouch();
+                            if (result === 0 || (result === 2 && mainStackAlreadyFlipped)) {
+                                nextTry(false);
+                            }
+                            else if (result === 2) {
+                                mainStackAlreadyFlipped = true;
+                            }
+                        }
+                        else {
+                            nextTry(false);
+                        }
+                    }
                 }
+                if (steps % 32 === 0 && performance.now() >= deadline) {
+                    break;
+                }
+            }
+            if (this.cancelled) {
+                return;
             }
             if (finished) {
                 shared.stopUiUpdates = false;

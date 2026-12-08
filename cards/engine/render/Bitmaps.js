@@ -26,7 +26,7 @@
 */
 export const NUM_CARD_THEMES = 10;
 export const NUM_CARD_BACKGROUNDS = 10;
-const CARD_THEME_FILES = {
+export const CARD_THEME_FILES = {
     1: 'cards_basic',
     2: 'cards_classic',
     3: 'cards_abstract',
@@ -38,6 +38,9 @@ const CARD_THEME_FILES = {
     9: 'cards_paris',
     10: 'cards_dondorf',
 };
+export function cardSheetFile(theme) {
+    return CARD_THEME_FILES[theme] ?? CARD_THEME_FILES[1];
+}
 export const CARD_THEME_NAMES = {
     1: 'Basic',
     2: 'Classic',
@@ -91,12 +94,21 @@ export class Bitmaps {
     get(file) {
         return this.images.get(file);
     }
-    /** Loads every sheet the app can need, so theme switching never stutters. */
+    /** Loads the active theme plus card backs and stack outlines needed for initial render. */
+    async preloadInitial(theme = 1) {
+        const files = [
+            'backgrounds_cards',
+            'backgrounds_stacks',
+            cardSheetFile(theme),
+        ];
+        await Promise.allSettled(files.map((f) => this.load(f)));
+        this.invalidateCells();
+    }
+    /** Loads all theme sheets (used when opening the card theme picker). */
     async preloadAll() {
         const files = [
             'backgrounds_cards',
             'backgrounds_stacks',
-            'card_previews',
             ...Object.values(CARD_THEME_FILES),
         ];
         await Promise.allSettled(files.map((f) => this.load(f)));
@@ -203,47 +215,11 @@ export class Bitmaps {
                 return { posX: 1, posY: 0 };
             case '1':
                 return { posX: 2, posY: 0 };
-            case '2':
-                return { posX: 3, posY: 0 };
-            case '3':
-                return { posX: 4, posY: 0 };
-            case '4':
-                return { posX: 5, posY: 0 };
-            case '5':
-                return { posX: 6, posY: 0 };
-            case '6':
-                return { posX: 7, posY: 0 };
-            case '7':
-                return { posX: 0, posY: 1 };
-            case 'arrowLeft':
-                return { posX: 6, posY: 1 };
-            case 'arrowRight':
-                return { posX: 7, posY: 1 };
             case 'transparent':
                 return { posX: 8, posY: 1 };
             case 'default':
             default:
                 return { posX: 0, posY: 0 };
         }
-    }
-    // ------------------------------------------------------------- previews
-    /**
-     * The single King preview shown next to the theme preference.
-     * Port of `Bitmaps.getCardPreview2(posX, posY)` — it doubles the x index to skip to the
-     * King half of each theme cell.
-     */
-    getCardPreview2Cell(posX, posY) {
-        const doubled = posX * 2 + 1;
-        const key = `preview2:${posX}:${posY}`;
-        const cached = this.cells.get(key);
-        if (cached) {
-            return cached;
-        }
-        const image = this.images.get('card_previews');
-        const w = image ? Math.floor(image.naturalWidth / (NUM_CARD_THEMES * 2)) : 133;
-        const h = image ? Math.floor(image.naturalHeight / 2) : 200;
-        const cell = { sx: doubled * w, sy: posY * h, sw: w, sh: h };
-        this.cells.set(key, cell);
-        return cell;
     }
 }

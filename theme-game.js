@@ -56,6 +56,7 @@
     var listeners = [];
     var systemQuery = null;
     var bound = false;
+    var notifying = false;
 
     // ------------------------------------------------------------- preferences
 
@@ -131,13 +132,19 @@
     // --------------------------------------------------------------- listeners
 
     function notify() {
-        for (var i = 0; i < listeners.length; i++) {
-            try {
-                listeners[i](currentPalette(), currentNightMode());
-            } catch (err) {
-                // One game's listener must not stop the others.
-                if (window.console && console.error) console.error(err);
+        if (notifying) return;
+        notifying = true;
+        try {
+            for (var i = 0; i < listeners.length; i++) {
+                try {
+                    listeners[i](currentPalette(), currentNightMode());
+                } catch (err) {
+                    // One game's listener must not stop the others.
+                    if (window.console && console.error) console.error(err);
+                }
             }
+        } finally {
+            notifying = false;
         }
     }
 

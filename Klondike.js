@@ -184,7 +184,9 @@ export class Klondike extends Game {
                     originReversed.push(origin[origin.length - 1 - i]);
                 }
                 // finally add the record
-                shared.recordList.addWithOrigins(cardsReversed, originReversed);
+                if (!shared.stopUiUpdates) {
+                    shared.recordList.addWithOrigins(cardsReversed, originReversed);
+                }
             }
             else {
                 // no deal3 option, just deal one card without that huge amount of calculation for the recordList
@@ -322,9 +324,11 @@ export class Klondike extends Game {
             }
         }
         // empty tableau stacks
-        for (let j = 0; j < 7; j++) {
-            if (shared.stacks[j].isEmpty() && card.test(shared.stacks[j])) {
-                return shared.stacks[j];
+        if (!(card.getValue() === 13 && card.isFirstCard() && card.getStackId() <= 6)) {
+            for (let j = 0; j < 7; j++) {
+                if (shared.stacks[j].isEmpty() && card.test(shared.stacks[j])) {
+                    return shared.stacks[j];
+                }
             }
         }
         return null;
@@ -357,8 +361,8 @@ export class Klondike extends Game {
         // relevant for the deal3 option, because cards on the waste move first and checking
         // only the first id would not be enough
         for (let i = 0; i < originIDs.length; i++) {
-            if (originIDs[i] >= 11 && originIDs[i] <= 13 && destinationIDs[i] <= 10) {
-                // stock to tableau/foundation
+            if (originIDs[i] >= 11 && originIDs[i] <= 14 && destinationIDs[i] <= 10) {
+                // stock/discard to tableau/foundation
                 return 45;
             }
         }
@@ -396,7 +400,9 @@ export class Klondike extends Game {
     static checkEmptyDiscardStack(mainStack, discard1, discard2, discard3, deal1) {
         const OPTION_NO_RECORD = 2;
         if (deal1 && discard3.isEmpty() && !mainStack.isEmpty()) {
-            shared.recordList.addToLastEntrySingle(mainStack.getTopCard(), mainStack);
+            if (!shared.stopUiUpdates) {
+                shared.recordList.addToLastEntrySingle(mainStack.getTopCard(), mainStack);
+            }
             moveCardToStack(mainStack.getTopCard(), discard3, OPTION_NO_RECORD);
         }
         else if (!deal1 && discard1.isEmpty() && discard2.isEmpty() && discard3.isEmpty() && !mainStack.isEmpty()) {
@@ -440,7 +446,9 @@ export class Klondike extends Game {
                 discard3.getTopCard().bringToFront();
             }
             // finally add the record
-            shared.recordList.addToLastEntry(cardsReversed, originReversed);
+            if (!shared.stopUiUpdates) {
+                shared.recordList.addToLastEntry(cardsReversed, originReversed);
+            }
         }
         if (!deal1 && (discard2.isEmpty() || discard3.isEmpty()) && discard1.getSize() > 1) {
             const cards = [];
@@ -480,7 +488,9 @@ export class Klondike extends Game {
                 discard3.getTopCard().bringToFront();
             }
             // and add it IN FRONT of the last entry
-            shared.recordList.addToLastEntry(cardsReversed, originReversed);
+            if (!shared.stopUiUpdates) {
+                shared.recordList.addToLastEntry(cardsReversed, originReversed);
+            }
         }
     }
 }

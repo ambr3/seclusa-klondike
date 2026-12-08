@@ -140,7 +140,7 @@ export class GameManager {
         });
         shared.dealCards = new DealCards(this.handlerTestAfterMove);
         shared.currentGame.setRecycleCounterCallback(() => this.updateNumberOfRecycles());
-        shared.scores.setCallback((score, dollar) => this.updateScore(score, dollar));
+        shared.scores.setCallback((score) => this.updateScore(score));
         // ------------------------------------------------------------- UI hooks
         shared.uiHooks = {
             post: (fn, delay) => {
@@ -182,6 +182,12 @@ export class GameManager {
         this.scoreValue = el('span', 'chip-score');
         this.scoreChip.appendChild(this.scoreValue);
         this.scoreChip.addEventListener('click', () => this.host.openStatistics());
+        this.scoreChip.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                this.host.openStatistics();
+            }
+        });
         this.timeChip = el('div', 'chip');
         this.timeValue = el('span', 'chip-time');
         this.timeChip.appendChild(this.timeValue);
@@ -261,7 +267,8 @@ export class GameManager {
     }
     pause() {
         this.activityPaused = true;
-        if (this.hasLoaded) {
+        // Skip saving while EnsureMovability is mutating the board with synthetic trials.
+        if (this.hasLoaded && !shared.ensureMovability.isRunning() && !shared.ensureMovability.wasRunning) {
             shared.timer.save();
             shared.gameLogic.save();
         }
@@ -294,6 +301,15 @@ export class GameManager {
         shared.ensureMovability.resume();
         shared.dealCards.resume();
         this.rearmLoadIfPending();
+        // If pause() cancelled the 200 ms post-move win check right after the winning move,
+        // finish recording the win now.
+        if (this.hasLoaded &&
+            !shared.stopUiUpdates &&
+            !shared.gameLogic.hasWon() &&
+            !shared.autoComplete.isRunning() &&
+            shared.currentGame.winTest()) {
+            shared.gameLogic.testIfWon();
+        }
         if (this.rafId === null && !this.destroyed) {
             this.startRenderLoop();
         }
@@ -389,17 +405,27 @@ export class GameManager {
         const insetLeft = left + margin;
         const insetRight = right + margin;
         // ---------------------------------------------------------------- landscape
+        const corner = document.querySelector('.stand-corner');
+        const cornerRect = corner ? corner.getBoundingClientRect() : null;
         if (isLandscape) {
             const menuOnRight = shared.prefs.getSavedMenuBarPosLandscape() === 'right';
             const barWidth = DP.menuBarWidth;
             // Rail reserved for the bar (full height) so the playfield still clears it;
-            // the visible pill itself is short and vertically centered.
+            // the visible pill itself is short and vertically centered, kept clear of the
+            // top-right `.stand-corner` capsule on short landscape screens.
             const railLeft = menuOnRight
                 ? viewportW - right - barMargin - barWidth
                 : left + barMargin;
-            const availableHeight = Math.max(0, viewportH - top - bottomInset - barMargin * 2);
-            const barHeight = Math.min(availableHeight, DP.menuBarLandscapeMaxHeight);
-            const barTop = top + barMargin + Math.round((availableHeight - barHeight) / 2);
+            const cornerClear = menuOnRight && cornerRect && cornerRect.height > 0
+                ? Math.ceil(cornerRect.bottom) + 8
+                : 0;
+            const minBarTop = Math.max(top + barMargin, cornerClear);
+            const fullAvailableHeight = Math.max(0, viewportH - top - bottomInset - barMargin * 2);
+            const clearAvailableHeight = Math.max(0, viewportH - bottomInset - barMargin - minBarTop);
+            const barHeight = Math.min(clearAvailableHeight, DP.menuBarLandscapeMaxHeight);
+            const centeredTop = top + barMargin + Math.round((fullAvailableHeight - barHeight) / 2);
+            const maxBarTop = Math.max(minBarTop, viewportH - bottomInset - barMargin - barHeight);
+            const barTop = Math.max(minBarTop, Math.min(centeredTop, maxBarTop));
             // Playfield still clears the menu rail; the score/time strip does not —
             // the rail is mid-height, so the bottom row can run edge to edge.
             const fieldLeft = menuOnRight ? left : railLeft + barWidth;
@@ -449,9 +475,13 @@ export class GameManager {
         const barHeight = DP.menuBarHeight;
         const availableWidth = Math.max(0, viewportW - insetLeft - insetRight);
         const barWidth = Math.min(availableWidth, DP.menuBarPortraitMaxWidth);
+        const barLeft = insetLeft + Math.round((availableWidth - barWidth) / 2);
+        const topBarMin = !menuAtBottom && cornerRect && cornerRect.height > 0 && cornerRect.left < barLeft + barWidth + 8
+            ? Math.ceil(cornerRect.bottom) + 8
+            : top + barMargin;
         const menuBar = {
-            left: insetLeft + Math.round((availableWidth - barWidth) / 2),
-            top: menuAtBottom ? viewportH - bottomInset - barMargin - barHeight : top + barMargin,
+            left: barLeft,
+            top: menuAtBottom ? viewportH - bottomInset - barMargin - barHeight : Math.max(top + barMargin, topBarMin),
             width: barWidth,
             height: barHeight,
         };
@@ -773,8 +803,8 @@ export class GameManager {
         this.root.style.setProperty('--ui-text-color', resolveUiTextColor(shared.prefs.getSavedTextColor(), nightMode));
     }
     // -------------------------------------------------------------------- chips
-    updateScore(score, dollar) {
-        this.scoreValue.textContent = `${strings.game_score}: ${score}${dollar ? ` ${dollar}` : ''}`;
+    updateScore(score) {
+        this.scoreValue.textContent = `${strings.game_score}: ${score}`;
     }
     updateNumberOfRecycles() {
         if (shared.stopUiUpdates) {
@@ -1071,12 +1101,11 @@ export class GameManager {
         }
         const tapped = this.tapped;
         if (tapped !== null && shared.prefs.getSingleTapAllGames()) {
-            const result = this.doubleTapCalculation(X, Y);
-            // do not return early: movingCards.returnToPos() needs to run in case the
-            // calculation returns false
-            if (result) {
-                return;
-            }
+            // Release the pointerdown selection first so `hasSingleCard()` / `cardTest()` check
+            // the candidate picked by `doubleTapCalculation` rather than a multi-card drag list.
+            shared.movingCards.returnToPos();
+            this.doubleTapCalculation(X, Y);
+            return;
         }
         shared.movingCards.returnToPos();
     }
@@ -1117,7 +1146,7 @@ export class GameManager {
     cardAt(X, Y) {
         const cards = shared.cards.slice().sort((a, b) => b.z - a.z);
         for (const card of cards) {
-            if (card.invisible || card.renderHidden) {
+            if (card.renderHidden) {
                 continue;
             }
             if (X >= card.getX() &&
@@ -1211,7 +1240,8 @@ export class GameManager {
         }
         const dpr = window.devicePixelRatio || 1;
         if (Math.abs(this.renderer.getWidth() - rect.width) > 0.5 ||
-            Math.abs(this.renderer.getHeight() - rect.height) > 0.5) {
+            Math.abs(this.renderer.getHeight() - rect.height) > 0.5 ||
+            Math.abs(this.renderer.dpr - dpr) > 0.01) {
             this.renderer.resize(rect.width, rect.height, dpr);
         }
         // Keep tween bounds on the same box the stacks were laid into.
@@ -1262,13 +1292,15 @@ export class GameManager {
     }
     /** Called by the shell after a settings change that affects the board. */
     onSettingsChanged() {
-        this.measureSafeArea();
-        this.applyLayout();
-        this.updateMenuBar();
+        this.updateGameLayout();
+        shared.animate.updateMovementSpeed();
         this.loadBackgroundColor();
         this.applyCssTextColor();
         setVisible(this.scoreChip, !shared.prefs.getSavedHideScore());
         setVisible(this.timeChip, !shared.prefs.getSavedHideTime());
+        if (this.hasLoaded && !shared.gameLogic.hasWon()) {
+            shared.gameLogic.checkForAutoCompleteButton(true);
+        }
     }
 }
 function readSafeArea() {

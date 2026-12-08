@@ -5,14 +5,9 @@
 const PREFIX = "seclusa-klondike-";
 const SHELL = [
     "./Klondike.js",
-    "./assets/fonts/dm-sans-latin-400-normal.woff2",
-    "./assets/fonts/dm-sans-latin-600-normal.woff2",
-    "./assets/fonts/dm-sans-latin-700-normal.woff2",
-    "./assets/fonts/sora-latin-700-normal.woff2",
-    "./assets/fonts/sora-latin-800-normal.woff2",
+    "./LICENSE",
     "./cards/assets/cards/backgrounds_cards.png",
     "./cards/assets/cards/backgrounds_stacks.png",
-    "./cards/assets/cards/card_previews.png",
     "./cards/assets/cards/cards_abstract.png",
     "./cards/assets/cards/cards_basic.png",
     "./cards/assets/cards/cards_classic.png",
@@ -73,7 +68,6 @@ const SHELL = [
     "./mono.css",
     "./offline.html",
     "./seclusa-base.css",
-    "./stand-help.js",
     "./stand.css",
     "./stand.js",
     "./theme-game.js",
@@ -81,23 +75,32 @@ const SHELL = [
 ];
 
 let resolved = null;
+const MANIFEST_TIMEOUT_MS = 3000;
 
 function resolveCache() {
     if (resolved) return Promise.resolve(resolved);
-    return fetch(new URL("./manifest.json", self.location), { cache: "no-store" })
-        .then((res) => res.json())
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), MANIFEST_TIMEOUT_MS);
+    return fetch(new URL("./manifest.json", self.location), { cache: "no-store", signal: controller.signal })
+        .then((res) => {
+            clearTimeout(timer);
+            return res.json();
+        })
         .then((data) => {
             resolved = PREFIX + "v" + data.version;
             return resolved;
         })
-        .catch(() => caches.keys().then((keys) => {
-            resolved = keys.find((key) => key.indexOf(PREFIX) === 0) || (PREFIX + "v0");
-            return resolved;
-        }));
+        .catch(() => {
+            clearTimeout(timer);
+            return caches.keys().then((keys) => {
+                resolved = keys.find((key) => key.indexOf(PREFIX) === 0) || (PREFIX + "v0");
+                return resolved;
+            });
+        });
 }
 
 const SHELL_SET = new Set(SHELL);
-const NETWORK_TIMEOUT_MS = 12000;
+const NETWORK_TIMEOUT_MS = 4000;
 
 function requestRel(url) {
     const base = new URL("./", self.location);
@@ -155,17 +158,12 @@ self.addEventListener("activate", (event) => {
     )).then(() => self.clients.claim())));
 });
 
-const handling = new Set();
-
 self.addEventListener("fetch", (event) => {
     const req = event.request;
     if (req.method !== "GET") return;
     if (req.cache === "only-if-cached" && req.mode !== "same-origin") return;
     const url = new URL(req.url);
     if (url.origin !== self.location.origin) return;
-    if (handling.has(url.href)) return;
-    handling.add(url.href);
-    event.respondWith(resolveCache().then((name) => caches.open(name).then((cache) => fromNetwork(req, cache))).finally(() => {
-        handling.delete(url.href);
-    }));
+    if (!url.href.startsWith(self.registration.scope)) return;
+    event.respondWith(resolveCache().then((name) => caches.open(name).then((cache) => fromNetwork(req, cache))));
 });

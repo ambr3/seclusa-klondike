@@ -93,7 +93,7 @@ export class StatisticsScreen {
         list.appendChild(this.card(strings.statistics_total_time, formatHms(totalTime)));
         list.appendChild(this.card(strings.statistics_total_hints_shown, String(totalHintsShown)));
         list.appendChild(this.card(strings.statistics_total_number_undos, String(totalNumberUndos)));
-        list.appendChild(this.card(strings.statistics_total_points_earned, `${totalPoints}${shared.currentGame.isPointsInDollar() ? ' $' : ''}`));
+        list.appendChild(this.card(strings.statistics_total_points_earned, String(totalPoints)));
         list.appendChild(this.card(strings.game_longest_run, String(prefs.getSavedLongestRun())));
         this.body.appendChild(list);
         const deleteButton = button('pill', strings.statistics_button_delete, () => {
@@ -149,7 +149,7 @@ export class StatisticsScreen {
             }
             any = true;
             const row = el('tr');
-            row.appendChild(el('td', undefined, `${score}${shared.currentGame.isPointsInDollar() ? ' $' : ''}`));
+            row.appendChild(el('td', undefined, String(score)));
             row.appendChild(el('td', undefined, new Date(date).toLocaleDateString()));
             row.appendChild(el('td', undefined, new Date(date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })));
             row.appendChild(el('td', undefined, formatHms(time)));

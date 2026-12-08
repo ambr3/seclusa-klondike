@@ -54,7 +54,6 @@ export class GameLogic {
             }
             Card.save();
             this.saveRandomCards();
-            shared.currentGame.save();
             shared.currentGame.saveRecycleCount();
             shared.prefs.backupGameData();
         }
@@ -168,9 +167,11 @@ export class GameLogic {
                 }
                 this.loadRandomCards();
                 this.checkForAutoCompleteButton(withoutMovement);
-                // load game dependent data
-                shared.currentGame.load();
                 shared.currentGame.loadRecycleCount();
+                // Recover a win that was saved before the 200 ms post-move win check ran.
+                if (!this.won && shared.currentGame.winTest()) {
+                    shared.uiHooks.post(() => this.testIfWon(), 100);
+                }
             }
             return true;
         }
@@ -249,8 +250,10 @@ export class GameLogic {
         if (!this.won) {
             // if the game has been won, the score was already saved
             this.incrementPlayedGames();
-            shared.scores.addNewScore(this.movedFirstCard || shared.currentGame.saveRecentScore());
-            shared.currentGame.onGameEnd();
+            if (this.movedFirstCard) {
+                shared.prefs.saveRunCounter(0);
+            }
+            shared.scores.addNewScore(this.movedFirstCard);
         }
         shared.currentGame.reset();
         shared.animate.reset();
@@ -299,6 +302,11 @@ export class GameLogic {
             this.incrementPlayedGames();
             if (this.movedFirstCard) {
                 this.incrementNumberWonGames();
+                const run = shared.prefs.getSavedRunCounter() + 1;
+                shared.prefs.saveRunCounter(run);
+                if (run > shared.prefs.getSavedLongestRun()) {
+                    shared.prefs.saveLongestRun(run);
+                }
             }
             shared.scores.updateBonus();
             shared.scores.addNewScore(this.movedFirstCard);
@@ -307,7 +315,6 @@ export class GameLogic {
             shared.autoComplete.hideButton();
             shared.animate.winAnimation();
             this.won = true;
-            shared.currentGame.onGameEnd();
         }
     }
     /**

@@ -25,6 +25,8 @@
 import { el } from './dom.js';
 import { shared } from '../game/SharedData.js';
 let activeDialog = null;
+let previousFocus = null;
+let dialogKeyHandler = null;
 
 /**
  * Groups of "pick exactly one", inside a settings picker.
@@ -67,10 +69,20 @@ function markSingleChoice(dialog) {
 
 export function openPillDialog(options) {
     closeDialog();
+    const isModal = options.modal !== false;
+    previousFocus = isModal && document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const scrim = el('div', 'dialog-scrim');
     const dialog = el('div', 'dialog');
+    dialog.setAttribute('role', 'dialog');
+    dialog.tabIndex = -1;
+    if (isModal) {
+        dialog.setAttribute('aria-modal', 'true');
+    }
     if (options.title) {
-        dialog.appendChild(el('h2', 'dialog-title', options.title));
+        const title = el('h2', 'dialog-title', options.title);
+        title.id = 'ssc-dialog-title';
+        dialog.setAttribute('aria-labelledby', title.id);
+        dialog.appendChild(title);
     }
     if (options.message) {
         dialog.appendChild(el('p', 'dialog-message', options.message));
@@ -105,27 +117,46 @@ export function openPillDialog(options) {
             }
         },
     };
-    const isModal = options.modal !== false;
     if (isModal) {
         scrim.addEventListener('pointerdown', (event) => {
             if (event.target === scrim) {
                 closeDialog();
             }
         });
+        dialogKeyHandler = (event) => {
+            if (event.key === 'Escape' && activeDialog === handle) {
+                event.preventDefault();
+                event.stopPropagation();
+                closeDialog();
+            }
+        };
+        document.addEventListener('keydown', dialogKeyHandler);
     }
     activeDialog = handle;
     if (isModal) {
         shared.isDialogVisible = true;
     }
     document.body.appendChild(scrim);
+    if (isModal) {
+        const focusTarget = dialog.querySelector('button.is-primary, button:not([disabled])') || dialog;
+        focusTarget.focus?.();
+    }
     return handle;
 }
 export function closeDialog() {
+    if (dialogKeyHandler) {
+        document.removeEventListener('keydown', dialogKeyHandler);
+        dialogKeyHandler = null;
+    }
     if (activeDialog) {
         activeDialog.root.remove();
         activeDialog = null;
     }
     shared.isDialogVisible = false;
+    if (previousFocus && previousFocus.isConnected) {
+        previousFocus.focus?.();
+    }
+    previousFocus = null;
 }
 /** Shows the Material 3 toast the Android app used (`SharedData.showToast`). */
 let toastTimer = null;

@@ -22,14 +22,11 @@
  * The Java `view` (an ImageView) becomes plain `x`/`y` layout coordinates plus a
  * `backgroundKey` that the canvas renderer resolves to a sprite.
  */
-import { shared, leftHandedModeEnabled, min } from './SharedData.js';
+import { shared, min } from './SharedData.js';
 import { Card } from './Card.js';
 export var SpacingDirection;
 (function (SpacingDirection) {
     SpacingDirection["NONE"] = "NONE";
-    SpacingDirection["UP"] = "UP";
-    SpacingDirection["LEFT"] = "LEFT";
-    SpacingDirection["RIGHT"] = "RIGHT";
     SpacingDirection["DOWN"] = "DOWN";
 })(SpacingDirection || (SpacingDirection = {}));
 export class Stack {
@@ -96,31 +93,11 @@ export class Stack {
      */
     isOnLocation(pX, pY) {
         const topPoint = this.getPosition(0);
-        switch (this.spacingDirection) {
-            case SpacingDirection.DOWN:
-                topPoint.y += Card.height;
-                return (pX >= this.x && pX <= this.x + Card.width && pY >= this.y && pY <= topPoint.y);
-            case SpacingDirection.UP:
-                return (pX >= this.x &&
-                    pX <= this.x + Card.width &&
-                    pY >= topPoint.y &&
-                    pY <= this.y + Card.height);
-            case SpacingDirection.LEFT:
-                if (leftHandedModeEnabled()) {
-                    topPoint.x += Card.width;
-                    return pX >= this.x && pX <= topPoint.x && pY >= this.y && pY <= this.y + Card.height;
-                }
-                return pX >= topPoint.x && pX <= this.x + Card.width && pY >= this.y && pY <= this.y + Card.height;
-            case SpacingDirection.RIGHT:
-                if (leftHandedModeEnabled()) {
-                    return pX >= topPoint.x && pX <= this.x + Card.width && pY >= this.y && pY <= this.y + Card.height;
-                }
-                topPoint.x += Card.width;
-                return pX >= this.x && pX <= topPoint.x && pY >= this.y && pY <= this.y + Card.height;
-            case SpacingDirection.NONE:
-            default:
-                return pX >= this.x && pX <= this.x + Card.width && pY >= this.y && pY <= this.y + Card.height;
+        if (this.spacingDirection === SpacingDirection.DOWN) {
+            topPoint.y += Card.height;
+            return (pX >= this.x && pX <= this.x + Card.width && pY >= this.y && pY <= topPoint.y);
         }
+        return pX >= this.x && pX <= this.x + Card.width && pY >= this.y && pY <= this.y + Card.height;
     }
     /**
      * Gets the position a new card would have according to the spacing and offset (used for hints).
@@ -128,39 +105,13 @@ export class Stack {
      */
     getPosition(offset) {
         offset += 1;
-        switch (this.spacingDirection) {
-            case SpacingDirection.DOWN:
-                return {
-                    x: this.x,
-                    y: this.isEmpty() ? this.y + (offset - 1) * this.spacing : this.getTopCard().getY() + offset * this.spacing,
-                };
-            case SpacingDirection.UP:
-                return {
-                    x: this.x,
-                    y: this.isEmpty() ? this.y - (offset - 1) * this.spacing : this.getTopCard().getY() - offset * this.spacing,
-                };
-            case SpacingDirection.LEFT:
-                return {
-                    x: this.isEmpty()
-                        ? this.x +
-                            (leftHandedModeEnabled() ? (offset - 1) * this.spacing : -(offset - 1) * this.spacing)
-                        : this.getTopCard().getX() +
-                            (leftHandedModeEnabled() ? offset * this.spacing : -offset * this.spacing),
-                    y: this.y,
-                };
-            case SpacingDirection.RIGHT:
-                return {
-                    x: this.isEmpty()
-                        ? this.x +
-                            (leftHandedModeEnabled() ? -(offset - 1) * this.spacing : (offset - 1) * this.spacing)
-                        : this.getTopCard().getX() +
-                            (leftHandedModeEnabled() ? -offset * this.spacing : offset * this.spacing),
-                    y: this.y,
-                };
-            case SpacingDirection.NONE:
-            default:
-                return { x: this.x, y: this.y };
+        if (this.spacingDirection === SpacingDirection.DOWN) {
+            return {
+                x: this.x,
+                y: this.isEmpty() ? this.y + (offset - 1) * this.spacing : this.getTopCard().getY() + offset * this.spacing,
+            };
         }
+        return { x: this.x, y: this.y };
     }
     /** Save which cards are currently on this stack. Port of `Stack.save()`. */
     save() {
@@ -233,76 +184,20 @@ export class Stack {
                 card.bringToFront();
             }
         };
-        let posX = 0;
-        let posY = 0;
-        let facedDownSpacing = 0;
-        switch (this.spacingDirection) {
-            case SpacingDirection.DOWN:
-                posY = this.y;
-                this.spacing = min((this.spacingMax - this.y) / (this.currentCards.length + 1), Stack.defaultSpacing);
-                facedDownSpacing = min(this.spacing, Stack.defaultSpacing / 2);
-                place(this.currentCards[0], this.x, this.y);
-                for (let i = 1; i < this.currentCards.length; i++) {
-                    posY += this.currentCards[i - 1].isUp() ? this.spacing : facedDownSpacing;
-                    place(this.currentCards[i], this.x, posY);
-                }
-                break;
-            case SpacingDirection.UP:
-                posY = this.y;
-                this.spacing = min((this.y - this.spacingMax) / (this.currentCards.length + 1), Stack.defaultSpacing);
-                facedDownSpacing = min(this.spacing, Stack.defaultSpacing / 2);
-                place(this.currentCards[0], this.x, this.y);
-                for (let i = 1; i < this.currentCards.length; i++) {
-                    posY -= this.currentCards[i - 1].isUp() ? this.spacing : facedDownSpacing;
-                    place(this.currentCards[i], this.x, posY);
-                }
-                break;
-            case SpacingDirection.LEFT:
-                posX = this.x;
-                place(this.currentCards[0], this.x, this.y);
-                if (leftHandedModeEnabled()) {
-                    this.spacing = min((this.spacingMax - this.x) / (this.currentCards.length + 1), Stack.defaultSpacing);
-                    facedDownSpacing = min(this.spacing, Stack.defaultSpacing / 2);
-                    for (let i = 1; i < this.currentCards.length; i++) {
-                        posX += this.currentCards[i - 1].isUp() ? this.spacing : facedDownSpacing;
-                        place(this.currentCards[i], posX, this.y);
-                    }
-                }
-                else {
-                    this.spacing = min((this.x - this.spacingMax) / (this.currentCards.length + 1), Stack.defaultSpacing);
-                    facedDownSpacing = min(this.spacing, Stack.defaultSpacing / 2);
-                    for (let i = 1; i < this.currentCards.length; i++) {
-                        posX -= this.currentCards[i - 1].isUp() ? this.spacing : facedDownSpacing;
-                        place(this.currentCards[i], posX, this.y);
-                    }
-                }
-                break;
-            case SpacingDirection.RIGHT:
-                posX = this.x;
-                place(this.currentCards[0], this.x, this.y);
-                if (leftHandedModeEnabled()) {
-                    this.spacing = min((this.x - this.spacingMax) / (this.currentCards.length + 1), Stack.defaultSpacing);
-                    facedDownSpacing = min(this.spacing, Stack.defaultSpacing / 2);
-                    for (let i = 1; i < this.currentCards.length; i++) {
-                        posX -= this.currentCards[i - 1].isUp() ? this.spacing : facedDownSpacing;
-                        place(this.currentCards[i], posX, this.y);
-                    }
-                }
-                else {
-                    this.spacing = min((this.spacingMax - this.x) / (this.currentCards.length + 1), Stack.defaultSpacing);
-                    facedDownSpacing = min(this.spacing, Stack.defaultSpacing / 2);
-                    for (let i = 1; i < this.currentCards.length; i++) {
-                        posX += this.currentCards[i - 1].isUp() ? this.spacing : facedDownSpacing;
-                        place(this.currentCards[i], posX, this.y);
-                    }
-                }
-                break;
-            case SpacingDirection.NONE:
-            default:
-                for (let i = 0; i < this.currentCards.length; i++) {
-                    place(this.currentCards[i], this.x, this.y);
-                }
-                break;
+        if (this.spacingDirection === SpacingDirection.DOWN) {
+            let posY = this.y;
+            this.spacing = min((this.spacingMax - this.y) / (this.currentCards.length + 1), Stack.defaultSpacing);
+            const facedDownSpacing = min(this.spacing, Stack.defaultSpacing / 2);
+            place(this.currentCards[0], this.x, this.y);
+            for (let i = 1; i < this.currentCards.length; i++) {
+                posY += this.currentCards[i - 1].isUp() ? this.spacing : facedDownSpacing;
+                place(this.currentCards[i], this.x, posY);
+            }
+        }
+        else {
+            for (let i = 0; i < this.currentCards.length; i++) {
+                place(this.currentCards[i], this.x, this.y);
+            }
         }
         for (const card of this.currentCards) {
             card.bringToFront();
@@ -328,24 +223,10 @@ export class Stack {
      * Sets the playfield dimensions as a border, so cards on this stack won't leave the screen.
      * Port of `Stack.setSpacingMax(RelativeLayout)`.
      */
-    setSpacingMaxToLayout(layoutWidth, layoutHeight) {
-        switch (this.spacingDirection) {
-            case SpacingDirection.DOWN:
-                // Keep the full face of the bottom card inside the playfield (above Score/Time).
-                this.spacingMax = layoutHeight - Card.height;
-                break;
-            case SpacingDirection.UP:
-                this.spacingMax = 0;
-                break;
-            case SpacingDirection.LEFT:
-                this.spacingMax = leftHandedModeEnabled() ? layoutWidth - Card.width : 0;
-                break;
-            case SpacingDirection.RIGHT:
-                this.spacingMax = leftHandedModeEnabled() ? 0 : layoutWidth - Card.width;
-                break;
-            case SpacingDirection.NONE:
-            default:
-                break;
+    setSpacingMaxToLayout(_layoutWidth, layoutHeight) {
+        if (this.spacingDirection === SpacingDirection.DOWN) {
+            // Keep the full face of the bottom card inside the playfield (above Score/Time).
+            this.spacingMax = layoutHeight - Card.height;
         }
     }
     /**
@@ -364,7 +245,7 @@ export class Stack {
      * moving cards are intersecting this stack. Port of `Stack.getRect()`.
      */
     getRect() {
-        if (this.isEmpty()) {
+        if (this.isEmpty() || this.spacingDirection !== SpacingDirection.DOWN) {
             return {
                 left: this.x,
                 top: this.y,
@@ -372,61 +253,12 @@ export class Stack {
                 bottom: this.y + this.height,
             };
         }
-        switch (this.spacingDirection) {
-            case SpacingDirection.DOWN:
-                return {
-                    left: this.x,
-                    top: this.y,
-                    right: this.x + this.width,
-                    bottom: this.getTopCard().getY() + this.height,
-                };
-            case SpacingDirection.UP:
-                return {
-                    left: this.x,
-                    top: this.getTopCard().getY(),
-                    right: this.x + this.width,
-                    bottom: this.y + this.height,
-                };
-            case SpacingDirection.LEFT:
-                // Mirrors isOnLocation(): left-handed mode fans the opposite way.
-                if (leftHandedModeEnabled()) {
-                    return {
-                        left: this.x,
-                        top: this.y,
-                        right: this.getTopCard().getX() + this.width,
-                        bottom: this.y + this.height,
-                    };
-                }
-                return {
-                    left: this.getTopCard().getX(),
-                    top: this.y,
-                    right: this.x + this.width,
-                    bottom: this.y + this.height,
-                };
-            case SpacingDirection.RIGHT:
-                if (leftHandedModeEnabled()) {
-                    return {
-                        left: this.getTopCard().getX(),
-                        top: this.y,
-                        right: this.x + this.width,
-                        bottom: this.y + this.height,
-                    };
-                }
-                return {
-                    left: this.x,
-                    top: this.y,
-                    right: this.getTopCard().getX() + this.width,
-                    bottom: this.y + this.height,
-                };
-            case SpacingDirection.NONE:
-            default:
-                return {
-                    left: this.x,
-                    top: this.y,
-                    right: this.x + this.width,
-                    bottom: this.y + this.height,
-                };
-        }
+        return {
+            left: this.x,
+            top: this.y,
+            right: this.x + this.width,
+            bottom: this.getTopCard().getY() + this.height,
+        };
     }
     getCard(index) {
         return this.currentCards[index];

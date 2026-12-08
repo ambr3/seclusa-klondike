@@ -5,7 +5,7 @@
 
 .stand-corner {
     position: fixed;
-    z-index: 40;
+    z-index: 15;
     top: max(8px, env(safe-area-inset-top));
     right: max(8px, env(safe-area-inset-right));
     display: flex;
@@ -68,16 +68,31 @@ html[data-full-page="on"] .game-foot {
     display: none;
 }
 
+@media (orientation: landscape) and (max-height: 520px) {
+    .stand-corner {
+        top: max(4px, env(safe-area-inset-top));
+        gap: 4px;
+    }
+
+    .stand-more,
+    .stand-full {
+        min-height: 36px;
+        padding: 4px 6px;
+        border-radius: 12px;
+        font-size: 11px;
+    }
+}
+
 .stand-scrim {
     position: fixed;
     inset: 0;
-    z-index: 50;
+    z-index: 55;
     background: rgba(0, 0, 0, 0.45);
 }
 
 .stand-sheet {
     position: fixed;
-    z-index: 51;
+    z-index: 56;
     top: max(12px, env(safe-area-inset-top));
     right: max(12px, env(safe-area-inset-right));
     left: max(12px, env(safe-area-inset-left));
@@ -139,7 +154,7 @@ html[data-full-page="on"] .game-foot {
 
 .game-foot {
     position: fixed;
-    z-index: 30;
+    z-index: 10;
     left: 0;
     right: 0;
     bottom: 0;
@@ -155,7 +170,7 @@ html[data-full-page="on"] .game-foot {
     border: none;
     box-shadow: none;
     text-shadow: 0 1px 2px color-mix(in srgb, #000 55%, transparent);
-    overflow: visible;
+    overflow: hidden;
     pointer-events: none;
     -webkit-user-select: text;
     user-select: text;
@@ -186,7 +201,8 @@ html[data-full-page="on"] .game-foot {
     }
 
     .game-credits {
-        max-width: min(42rem, calc(100% - 22rem));
+        max-width: min(42rem, 100%);
+        line-height: 1.2;
     }
 }
 

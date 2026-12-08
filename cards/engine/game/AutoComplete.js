@@ -24,7 +24,7 @@
  * tests every card from the tableau and the stock if it can be placed on the foundation,
  * continuing until the last card was moved. Then the win animation starts.
  */
-import { shared, max, moveToStackSingle } from './SharedData.js';
+import { shared, max } from './SharedData.js';
 import { HelperCardMovement } from './HelperCardMovement.js';
 import { Sounds } from './Sounds.js';
 const START_TIME = 300; // start velocity of the handler callings
@@ -32,11 +32,11 @@ const DELTA_TIME = 5; // will be decreased on every call by this number
 const MIN_TIME = 50; // minimum to avoid errors
 export class AutoComplete extends HelperCardMovement {
     currentTime = START_TIME;
-    phase = 1;
+    phase = 2;
     buttonShown = false;
     start() {
         this.hideButton();
-        this.phase = 1;
+        this.phase = 2;
         this.currentTime = START_TIME;
         super.start();
     }
@@ -52,35 +52,11 @@ export class AutoComplete extends HelperCardMovement {
         shared.uiHooks.setAutoCompleteButtonVisible?.(false, true);
     }
     moveCard() {
-        switch (this.phase) {
-            case 1:
-                this.phase1();
-                break;
-            case 2:
-                this.phase2();
-                break;
-            case 3:
-            default:
-                this.phase3();
-                break;
-        }
-    }
-    phase1() {
-        const cardAndStack = shared.currentGame.autoCompletePhaseOne();
-        if (cardAndStack === null) {
-            this.phase = 2;
-            this.nextIteration(0);
+        if (this.phase === 2) {
+            this.phase2();
         }
         else {
-            const cards = [];
-            const origin = cardAndStack.card.getStack();
-            for (let i = origin.getIndexOfCard(cardAndStack.card); i < origin.getSize(); i++) {
-                cards.push(origin.getCard(i));
-            }
-            shared.sounds.playSound(Sounds.Names.CARD_SET);
-            moveToStackSingle(cards, cardAndStack.stack, 0);
-            this.currentTime = max(this.currentTime - DELTA_TIME, MIN_TIME);
-            this.nextIteration(this.currentTime);
+            this.phase3();
         }
     }
     phase2() {
@@ -107,6 +83,6 @@ export class AutoComplete extends HelperCardMovement {
         shared.gameLogic.testIfWon();
     }
     haltCondition() {
-        return shared.animate.cardIsAnimating() && this.phase === 1;
+        return shared.animate.cardIsAnimating() && this.phase === 3;
     }
 }

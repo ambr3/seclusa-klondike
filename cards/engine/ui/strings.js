@@ -130,8 +130,9 @@ export const strings = {
      * control that looks live and is not.
      */
     settings_needs_limited_recycles: 'Turn on "Limit number of recycles" first',
-    settings_needs_double_tap: 'Turn on "Double-tap to move" first',
-    settings_needs_both_taps: 'Needs "Double-tap to move" and "Move the whole build" both on',
+    settings_needs_double_tap: 'Turn on "Double-tap to move" or "Single-tap to move" first',
+    settings_needs_both_taps: 'Needs "Move the whole build" and either "Double-tap to move" or "Single-tap to move" on',
+    settings_needs_sound: 'Turn on "Enable sounds" first',
     settings_difficulty_beats_expert: 'Set by "Deal difficulty" under Rules, not here',
     settings_auto_start_new_game_title: 'Start a new game when won',
     settings_auto_start_new_game_text: 'If returned to an already won game, automatically start a new game',
@@ -151,8 +152,6 @@ export const strings = {
     settings_movement_speed_2: 'Slow',
     settings_movement_speed_3: 'Normal',
     settings_movement_speed_4: 'Fast',
-    settings_ensure_movability_title: 'Ensure movability',
-    settings_ensure_movability_text: 'Only deal hands that the hint bot can move far enough',
     settings_ensure_movability_min_moves_title: 'Minimum amount of moves',
     settings_ensure_movability_min_moves_text: 'How many moves the hint bot must make before the deal is accepted',
     settings_diable_undo_costs: 'Disable undo score penalty',

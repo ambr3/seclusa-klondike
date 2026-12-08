@@ -30,7 +30,7 @@
  */
 import { shared } from '../game/SharedData.js';
 import { Card } from '../game/Card.js';
-import { Bitmaps } from './Bitmaps.js';
+import { Bitmaps, cardSheetFile } from './Bitmaps.js';
 export class Renderer {
     canvas;
     bitmaps;
@@ -70,11 +70,11 @@ export class Renderer {
     draw(theme, highlight) {
         this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
         this.ctx.clearRect(0, 0, this.width, this.height);
-        if (highlight && highlight.visible) {
-            this.drawHighlight(highlight, theme);
-        }
         for (const stack of shared.stacks) {
             this.drawStackBackground(stack, theme);
+        }
+        if (highlight && highlight.visible) {
+            this.drawHighlight(highlight, theme);
         }
         const cards = shared.cards.slice().sort((a, b) => a.z - b.z);
         for (const card of cards) {
@@ -108,7 +108,7 @@ export class Renderer {
         drawTinted(this.ctx, image, cell, stack.x, stack.y, Card.width, Card.height, theme.textColor);
     }
     drawCard(card) {
-        if (card.renderHidden || card.invisible) {
+        if (card.renderHidden) {
             return;
         }
         const theme = shared.prefs.getSavedCardTheme();
@@ -125,10 +125,14 @@ export class Renderer {
             ctx.globalAlpha = card.renderAlpha;
         }
         if (card.isUp()) {
-            const frontImage = this.bitmaps.get(cardSheetFile(theme));
+            const sheetName = cardSheetFile(theme);
+            const frontImage = this.bitmaps.get(sheetName);
             if (frontImage) {
                 const cell = this.bitmaps.getCardFrontCellFor(theme, fourColors, card.getColor(), card.getValue());
                 ctx.drawImage(frontImage, cell.sx, cell.sy, cell.sw, cell.sh, card.renderX, card.renderY, Card.width, Card.height);
+            }
+            else {
+                void this.bitmaps.load(sheetName).catch(() => undefined);
             }
         }
         else {
@@ -148,31 +152,6 @@ export class Renderer {
     }
 }
 // ------------------------------------------------------------------ helpers
-function cardSheetFile(theme) {
-    switch (theme) {
-        case 2:
-            return 'cards_classic';
-        case 3:
-            return 'cards_abstract';
-        case 4:
-            return 'cards_simple';
-        case 5:
-            return 'cards_modern';
-        case 6:
-            return 'cards_oxygen_dark';
-        case 7:
-            return 'cards_oxygen_light';
-        case 8:
-            return 'cards_poker';
-        case 9:
-            return 'cards_paris';
-        case 10:
-            return 'cards_dondorf';
-        case 1:
-        default:
-            return 'cards_basic';
-    }
-}
 function roundRectPath(ctx, x, y, w, h, r) {
     const radius = Math.min(r, w / 2, h / 2);
     ctx.beginPath();
@@ -196,10 +175,8 @@ function roundRectPath(ctx, x, y, w, h, r) {
  */
 function drawTinted(ctx, image, cell, dx, dy, dw, dh, color) {
     ctx.save();
-    // Isolate the sprite, tint it, then composite it back over the board.
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.drawImage(image, cell.sx, cell.sy, cell.sw, cell.sh, dx, dy, dw, dh);
-    // Re-draw the same sprite through the tint, restricted to where the sprite has alpha.
+    // Tint the silhouette on a scratch canvas so the untinted black sprite never fringes
+    // behind a light tint.
     const scratch = getScratchCanvas();
     const sctx = scratch.getContext('2d');
     if (sctx) {
@@ -215,6 +192,10 @@ function drawTinted(ctx, image, cell, dx, dy, dw, dh, color) {
         sctx.fillRect(0, 0, scratch.width, scratch.height);
         sctx.globalCompositeOperation = 'source-over';
         ctx.drawImage(scratch, 0, 0, scratch.width, scratch.height, dx, dy, dw, dh);
+    }
+    else {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.drawImage(image, cell.sx, cell.sy, cell.sw, cell.sh, dx, dy, dw, dh);
     }
     ctx.restore();
 }

@@ -88,11 +88,9 @@ function showGame(gameId) {
 
     gameManager.start();
 
-    // Card art is decoded asynchronously. Redraw once the sheets have landed; until then the
-    // board shows the stack backgrounds only, exactly like the Android app before a theme has
-    // finished decoding. The redraw is a nicety, so a failure here is swallowed rather than
-    // left as an unhandled rejection on a board that is already playable.
-    void bitmaps.preloadAll().then(() => {
+    // Card art is decoded asynchronously. Load the active theme plus card backs and stack
+    // outlines first so startup does not download/decode all ten themes up front.
+    void bitmaps.preloadInitial(prefs.getSavedCardTheme()).then(() => {
         gameManager?.updateGameLayout();
     }).catch(() => {
         /* board stays with stack backgrounds only */
@@ -104,7 +102,8 @@ function showSettings() {
         return;
     }
     closeDialog();
-    overlayScreen = new SettingsScreen(mount, bitmaps, {
+    closeOverlay();
+    overlayScreen = new SettingsScreen(document.body, bitmaps, {
         close: () => closeOverlay(),
         onChanged: () => {
             applyThemeFromPrefs();
@@ -124,7 +123,8 @@ function showStatistics() {
     if (shared.prefs == null || shared.scores == null || shared.currentGame == null) {
         return;
     }
-    overlayScreen = new StatisticsScreen(mount, { close: () => closeOverlay() });
+    closeOverlay();
+    overlayScreen = new StatisticsScreen(document.body, { close: () => closeOverlay() });
     overlayName = 'statistics';
 }
 
@@ -133,7 +133,8 @@ function showManual() {
         return;
     }
     closeDialog();
-    overlayScreen = new ManualScreen(mount, { close: () => closeOverlay() });
+    closeOverlay();
+    overlayScreen = new ManualScreen(document.body, { close: () => closeOverlay() });
     overlayName = 'manual';
 }
 
@@ -220,35 +221,35 @@ function boot(GameClass, assetBase, gameId) {
     shared.gameFactory = () => new GameClass();
 
     applyThemeFromPrefs();
-    onSystemThemeChange(() => {
-        if (shared.prefs.getSavedNightMode() === 'system') {
-            applyThemeFromPrefs();
-        }
-    });
 
     /*
      * The felt is theme-dependent, so a theme change has to repaint it.
      *
-     * Making the Monochrome playfield follow the app's surface is what put a white table
-     * under a light theme — and it also made the table something that can go stale. CSS
-     * repaints itself when the attributes change; this is a canvas, so it does not. The
-     * hook above only sets the attributes, and it only hears about the OS flipping at
-     * sunset; a night-mode change made in the launcher while this game sits on the stage
-     * never reached the engine at all. Either way `background.style.background` kept the
-     * old trio, and the result was the exact pairing this was changed to fix — a light
-     * table under dark menu bars, or the reverse — just triggered by a different event.
-     *
-     * `SeclusaGameTheme.onChange` covers both triggers, which is what it is documented
-     * for ("Canvas games need this"), and theme-game.js is already loaded by these pages.
-     * Blockfall registers the same way.
+     * `SeclusaGameTheme.onChange` fires whenever theme-game.js applies a theme change
+     * (from App settings, storage events, or OS dark/light flips). Do NOT call
+     * `applyThemeFromPrefs()` back inside `onChange` — that calls `SeclusaGameTheme.apply()`,
+     * which fires `onChange` again until the call stack overflows.
      */
     if (window.SeclusaGameTheme && typeof window.SeclusaGameTheme.onChange === 'function') {
         window.SeclusaGameTheme.onChange(() => {
-            applyThemeFromPrefs();
             gameManager?.loadBackgroundColor();
             gameManager?.applyCssTextColor();
         });
+    } else {
+        onSystemThemeChange(() => {
+            if (shared.prefs.getSavedNightMode() === 'system') {
+                applyThemeFromPrefs();
+                gameManager?.loadBackgroundColor();
+                gameManager?.applyCssTextColor();
+            }
+        });
     }
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && overlayScreen && !shared.isDialogVisible) {
+            closeOverlay();
+        }
+    });
 
     showGame(gameId || 'Klondike');
 }

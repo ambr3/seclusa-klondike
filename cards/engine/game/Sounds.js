@@ -54,8 +54,15 @@ const FILES = {
  * the fallback for a standalone run straight from `games/cards/`.
  */
 const BASE = './';
-/** Idle copies of each clip. Overlapping drops must not decode a new element. */
-const VOICES = 4;
+/** Idle copies per clip. Single-shot cues only need one voice; overlapping drops get four. */
+const VOICES = {
+    [Names.CARD_RETURN]: 4,
+    [Names.CARD_SET]: 4,
+    [Names.HINT]: 4,
+    [Names.DEAL_CARDS]: 4,
+    [Names.SHOW_AUTOCOMPLETE]: 1,
+    [Names.WIN]: 1,
+};
 export class Sounds {
     baseUrl;
     /** The Android app used `Sounds.names.CARD_SET`; the port keeps the same shape. */
@@ -83,7 +90,8 @@ export class Sounds {
             const file = FILES[name];
             const url = `${this.baseUrl}assets/sounds/${file}`;
             const voices = [];
-            for (let i = 0; i < VOICES; i++) {
+            const count = VOICES[name] ?? 1;
+            for (let i = 0; i < count; i++) {
                 const audio = new Audio(url);
                 audio.preload = 'auto';
                 audio.load();
@@ -235,7 +243,8 @@ export class Sounds {
      */
     watchMasterSound() {
         this.onStorage = (event) => {
-            if (event.key !== null && event.key !== 'ssc.pref_key_sound_enabled') {
+            const scopedKey = shared.prefs ? shared.prefs.gamePrefix + 'pref_key_sound_enabled' : null;
+            if (event.key !== null && event.key !== scopedKey && event.key !== 'ssc.pref_key_sound_enabled') {
                 return;
             }
             if (!shared.prefs.getSavedSoundEnabled()) {

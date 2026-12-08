@@ -26,8 +26,7 @@
  */
 import { shared } from './SharedData.js';
 const STATE_FACED_DOWN = 0;
-export const STATE_FACED_UP = 1;
-export const STATE_INVISIBLE = 2;
+const STATE_FACED_UP = 1;
 export class Card {
     /** Shared card dimensions, recalculated by `Game.setUpCardWidth()` on every layout. */
     static width = 0;
@@ -40,7 +39,6 @@ export class Card {
     id;
     stack = null;
     up = false;
-    invisible = false;
     /** Layout position — what Android's `view.getX()` would return. */
     x = 0;
     y = 0;
@@ -75,11 +73,7 @@ export class Card {
     static save() {
         const list = [];
         for (const card of shared.cards) {
-            let state = card.up ? STATE_FACED_UP : STATE_FACED_DOWN;
-            if (card.invisible) {
-                state = STATE_INVISIBLE;
-            }
-            list.push(state);
+            list.push(card.up ? STATE_FACED_UP : STATE_FACED_DOWN);
         }
         shared.prefs.saveCards(list);
     }
@@ -87,22 +81,12 @@ export class Card {
     static load() {
         const list = shared.prefs.getSavedCards();
         for (let i = 0; i < shared.cards.length; i++) {
-            switch (list[i]) {
-                case STATE_FACED_UP:
-                    shared.cards[i].flipUp();
-                    break;
-                case STATE_FACED_DOWN:
-                    shared.cards[i].flipDown();
-                    break;
-                case STATE_INVISIBLE:
-                    shared.cards[i].renderHidden = true;
-                    shared.cards[i].invisible = true;
-                    break;
-                default:
-                    shared.cards[i].flipDown();
-                    shared.cards[i].invisible = false;
-                    shared.cards[i].renderHidden = false;
-                    break;
+            shared.cards[i].renderHidden = false;
+            if (list[i] === STATE_FACED_UP) {
+                shared.cards[i].flipUp();
+            }
+            else {
+                shared.cards[i].flipDown();
             }
         }
     }
@@ -111,10 +95,6 @@ export class Card {
      * Port of `Card.setLocation()`.
      */
     setLocation(pX, pY) {
-        if (this.invisible) {
-            this.setLocationWithoutMovement(pX, pY);
-            return;
-        }
         if (!shared.stopUiUpdates) {
             if (this.x !== pX || this.y !== pY) {
                 shared.animate.moveCard(this, pX, pY);
@@ -229,9 +209,6 @@ export class Card {
     }
     getStackId() {
         return this.getStack().getId();
-    }
-    isInvisible() {
-        return this.invisible;
     }
     removeFromCurrentStack() {
         if (this.stack != null) {

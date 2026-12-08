@@ -77,6 +77,7 @@ export class RecordList {
         }
         this.working = true;
         shared.sounds.playSound(Sounds.Names.CARD_RETURN);
+        shared.prefs.saveTotalNumberUndos(shared.prefs.getSavedTotalNumberUndos() + 1);
         if (!shared.prefs.getDisableUndoCosts()) {
             shared.scores.update(-shared.currentGame.getUndoCosts());
         }
@@ -131,7 +132,6 @@ export class RecordList {
         if (shared.autoComplete.buttonIsShown() && !shared.currentGame.autoCompleteStartTest()) {
             shared.autoComplete.hideButton();
         }
-        shared.currentGame.afterUndo();
         return false;
     }
     isWorking() {

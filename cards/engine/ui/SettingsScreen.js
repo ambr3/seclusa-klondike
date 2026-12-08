@@ -39,7 +39,7 @@ import { BACKGRADIENT_NAMES, TEXT_COLORS, argbToCss } from './theme.js';
 import { el, button } from './dom.js';
 import { strings } from './strings.js';
 import { openPillDialog, showToast } from './Dialogs.js';
-import { CARD_THEME_NAMES } from '../render/Bitmaps.js';
+import { CARD_THEME_NAMES, NUM_CARD_THEMES, NUM_CARD_BACKGROUNDS, cardSheetFile } from '../render/Bitmaps.js';
 import { iconSvg } from './icons.js';
 export class SettingsScreen {
     bitmaps;
@@ -124,14 +124,6 @@ export class SettingsScreen {
                         restart: true,
                     },
                     {
-                        kind: 'toggle',
-                        key: 'ensureMovability',
-                        title: strings.settings_ensure_movability_title,
-                        summary: strings.settings_ensure_movability_text,
-                        get: () => p.getSavedEnsureMovability(),
-                        set: (v) => p.saveEnsureMovability(v),
-                    },
-                    {
                         kind: 'action',
                         key: 'minMoves',
                         title: strings.settings_ensure_movability_min_moves_title,
@@ -181,7 +173,9 @@ export class SettingsScreen {
                         kind: 'action',
                         key: 'backgroundColor',
                         title: strings.settings_background_color,
-                        summary: BACKGRADIENT_NAMES[p.getSavedBackgroundColor()] ?? 'Green',
+                        summary: p.getSavedBackgroundColorType() === 0
+                            ? strings.settings_background_color_custom
+                            : (BACKGRADIENT_NAMES[p.getSavedBackgroundColor()] ?? 'Green'),
                         onOpen: () => this.pickBackgroundColor(),
                     },
                     {
@@ -271,7 +265,7 @@ export class SettingsScreen {
                         key: 'doubleTapAll',
                         title: strings.settings_double_tap_all_cards,
                         summary: strings.settings_double_tap_all_cards_text,
-                        enabledWhen: () => p.getSavedDoubleTapEnabled(),
+                        enabledWhen: () => p.getSavedDoubleTapEnabled() || p.getSingleTapAllGames(),
                         whyNot: strings.settings_needs_double_tap,
                         get: () => p.getSavedDoubleTapAllCards(),
                         set: (v) => p.saveDoubleTapAllCards(v),
@@ -281,7 +275,7 @@ export class SettingsScreen {
                         key: 'foundationFirst',
                         title: strings.settings_double_tap_foundation_first,
                         summary: strings.settings_double_tap_foundation_first_text,
-                        enabledWhen: () => p.getSavedDoubleTapAllCards() && p.getSavedDoubleTapEnabled(),
+                        enabledWhen: () => p.getSavedDoubleTapAllCards() && (p.getSavedDoubleTapEnabled() || p.getSingleTapAllGames()),
                         whyNot: strings.settings_needs_both_taps,
                         get: () => p.getSavedDoubleTapFoundationFirst(),
                         set: (v) => p.saveDoubleTapFoundationFirst(v),
@@ -322,6 +316,8 @@ export class SettingsScreen {
                         key: 'soundWin',
                         title: strings.settings_sound_win,
                         summary: '',
+                        enabledWhen: () => p.getSavedSoundEnabled(),
+                        whyNot: strings.settings_needs_sound,
                         get: () => p.getSavedSoundWinEnabled(),
                         set: (v) => p.saveSoundWinEnabled(v),
                     },
@@ -504,40 +500,29 @@ export class SettingsScreen {
         return `${strings.settings_portrait}: ${portrait}, ${strings.settings_landscape}: ${landscape}`;
     }
     pickMenuBarPosition() {
-        const portrait = this.prefs.getSavedMenuBarPosPortrait();
-        const landscape = this.prefs.getSavedMenuBarPosLandscape();
-        const build = (currentPortrait, currentLandscape) => {
-            const body = el('div');
-            const portraitRow = el('div', 'pill-row');
-            for (const value of ['bottom', 'top']) {
-                const label = value === 'bottom' ? strings.settings_menu_bar_position_bottom : strings.settings_menu_bar_position_top;
-                const pill = button(value === currentPortrait ? 'pill-choice is-selected' : 'pill-choice', label, () => {
-                    this.prefs.saveMenuBarPosPortrait(value);
-                    openPillDialog({
-                        title: strings.settings_menu_bar_position,
-                        options: [],
-                        header: build(value, currentLandscape),
-                        cancelLabel: strings.game_cancel,
-                    });
-                    this.afterChange(false);
-                });
-                portraitRow.appendChild(pill);
-            }
-            const landscapeRow = el('div', 'pill-row');
-            for (const value of ['right', 'left']) {
-                const label = value === 'right' ? strings.settings_menu_bar_position_right : strings.settings_menu_bar_position_left;
-                const pill = button(value === currentLandscape ? 'pill-choice is-selected' : 'pill-choice', label, () => {
-                    this.prefs.saveMenuBarPosLandscape(value);
-                    this.afterChange(false);
-                });
-                landscapeRow.appendChild(pill);
-            }
-            body.append(el('div', 'pref-category', strings.settings_portrait), portraitRow, el('div', 'pref-category', strings.settings_landscape), landscapeRow);
-            return body;
-        };
+        const currentPortrait = this.prefs.getSavedMenuBarPosPortrait();
+        const currentLandscape = this.prefs.getSavedMenuBarPosLandscape();
+        const body = el('div');
+        const portraitRow = el('div', 'pill-row');
+        for (const value of ['bottom', 'top']) {
+            const label = value === 'bottom' ? strings.settings_menu_bar_position_bottom : strings.settings_menu_bar_position_top;
+            portraitRow.appendChild(button(value === currentPortrait ? 'pill-choice is-selected' : 'pill-choice', label, () => {
+                this.prefs.saveMenuBarPosPortrait(value);
+                this.afterChange(false);
+            }));
+        }
+        const landscapeRow = el('div', 'pill-row');
+        for (const value of ['right', 'left']) {
+            const label = value === 'right' ? strings.settings_menu_bar_position_right : strings.settings_menu_bar_position_left;
+            landscapeRow.appendChild(button(value === currentLandscape ? 'pill-choice is-selected' : 'pill-choice', label, () => {
+                this.prefs.saveMenuBarPosLandscape(value);
+                this.afterChange(false);
+            }));
+        }
+        body.append(el('div', 'pref-category', strings.settings_portrait), portraitRow, el('div', 'pref-category', strings.settings_landscape), landscapeRow);
         openPillDialog({
             title: strings.settings_menu_bar_position,
-            header: build(portrait, landscape),
+            header: body,
             options: [],
             cancelLabel: strings.game_cancel,
         });
@@ -560,34 +545,27 @@ export class SettingsScreen {
                 : v === 3
                     ? strings.settings_game_layout_margins_large
                     : strings.settings_game_layout_margins_none);
-        const build = (currentPortrait, currentLandscape) => {
-            const body = el('div');
-            const portraitRow = el('div', 'pill-row');
-            names.forEach((label, value) => {
-                portraitRow.appendChild(button(value === currentPortrait ? 'pill-choice is-selected' : 'pill-choice', label, () => {
-                    this.prefs.saveGameLayoutMarginsPortrait(value);
-                    openPillDialog({
-                        title: strings.settings_game_layout_margins_title,
-                        header: build(value, currentLandscape),
-                        options: [],
-                        cancelLabel: strings.game_cancel,
-                    });
-                    this.afterChange(false);
-                }));
-            });
-            const landscapeRow = el('div', 'pill-row');
-            names.forEach((label, value) => {
-                landscapeRow.appendChild(button(value === currentLandscape ? 'pill-choice is-selected' : 'pill-choice', label, () => {
-                    this.prefs.saveGameLayoutMarginsLandscape(value);
-                    this.afterChange(false);
-                }));
-            });
-            body.append(el('div', 'pref-category', strings.settings_portrait), portraitRow, el('div', 'pref-category', strings.settings_landscape), landscapeRow);
-            return body;
-        };
+        const currentPortrait = this.prefs.getSavedGameLayoutMarginsPortrait();
+        const currentLandscape = this.prefs.getSavedGameLayoutMarginsLandscape();
+        const body = el('div');
+        const portraitRow = el('div', 'pill-row');
+        names.forEach((label, value) => {
+            portraitRow.appendChild(button(value === currentPortrait ? 'pill-choice is-selected' : 'pill-choice', label, () => {
+                this.prefs.saveGameLayoutMarginsPortrait(value);
+                this.afterChange(false);
+            }));
+        });
+        const landscapeRow = el('div', 'pill-row');
+        names.forEach((label, value) => {
+            landscapeRow.appendChild(button(value === currentLandscape ? 'pill-choice is-selected' : 'pill-choice', label, () => {
+                this.prefs.saveGameLayoutMarginsLandscape(value);
+                this.afterChange(false);
+            }));
+        });
+        body.append(el('div', 'pref-category', strings.settings_portrait), portraitRow, el('div', 'pref-category', strings.settings_landscape), landscapeRow);
         openPillDialog({
             title: strings.settings_game_layout_margins_title,
-            header: build(this.prefs.getSavedGameLayoutMarginsPortrait(), this.prefs.getSavedGameLayoutMarginsLandscape()),
+            header: body,
             options: [],
             cancelLabel: strings.game_cancel,
         });
@@ -595,9 +573,11 @@ export class SettingsScreen {
     pickBackgroundColor() {
         const currentType = this.prefs.getSavedBackgroundColorType();
         const currentColor = this.prefs.getSavedBackgroundColor();
-        const build = (type, color) => {
+        const currentCustom = this.prefs.getSavedBackgroundCustomColor();
+        const build = (type, color, customColor) => {
             const body = el('div');
             const row = el('div', 'pill-row');
+            let swatches = null;
             /*
              * Over the map, not 1..6. The bound was a literal, so adding a
              * gradient to BACKGRADIENTS put it in the preference and out of the
@@ -612,10 +592,11 @@ export class SettingsScreen {
                     /*
                      * The ring on the gradients is the dialog's own doing now, but this row
                      * and the Custom row are two separate groups, so the gradient has to
-                     * clear the Custom button itself. Leaving both ringed would say the
-                     * felt is both a gradient and a colour.
+                     * clear the Custom button itself and dismiss the custom swatch tray.
                      */
                     customChoice.classList.remove('is-selected');
+                    swatches?.remove();
+                    swatches = null;
                     this.afterChange(false);
                 });
                 row.appendChild(choice);
@@ -624,14 +605,14 @@ export class SettingsScreen {
             const customChoice = button(type === 0 ? 'pill-choice is-selected' : 'pill-choice', strings.settings_background_color_custom, () => {
                 openPillDialog({
                     title: strings.settings_background_color_custom,
-                    header: build(0, color),
+                    header: build(0, this.prefs.getSavedBackgroundColor(), this.prefs.getSavedBackgroundCustomColor()),
                     options: [],
                     cancelLabel: strings.game_cancel,
                 });
             });
             customRow.appendChild(customChoice);
             if (type === 0) {
-                const swatches = el('div', 'color-swatches');
+                swatches = el('div', 'color-swatches');
                 for (const entry of TEXT_COLORS) {
                     const swatch = button('color-swatch', '', () => {
                         this.prefs.saveBackgroundColorType(0);
@@ -639,7 +620,9 @@ export class SettingsScreen {
                         this.afterChange(false);
                     });
                     swatch.style.background = argbToCss(entry.value);
-                    if (color === entry.value) {
+                    swatch.setAttribute('aria-label', entry.name);
+                    swatch.title = entry.name;
+                    if (customColor === entry.value) {
                         swatch.classList.add('is-selected');
                     }
                     swatches.appendChild(swatch);
@@ -651,7 +634,7 @@ export class SettingsScreen {
         };
         openPillDialog({
             title: strings.settings_background_color,
-            header: build(currentType, currentColor),
+            header: build(currentType, currentColor, currentCustom),
             options: [],
             cancelLabel: strings.game_cancel,
         });
@@ -670,6 +653,8 @@ export class SettingsScreen {
                 this.afterChange(false);
             });
             swatch.style.background = argbToCss(entry.value);
+            swatch.setAttribute('aria-label', entry.name);
+            swatch.title = entry.name;
             if (entry.value === current) {
                 swatch.classList.add('is-selected');
             }
@@ -682,15 +667,18 @@ export class SettingsScreen {
             cancelLabel: strings.game_cancel,
         });
     }
-    /** `DialogPreferenceCards` — a 2-column grid of theme previews drawn from `card_previews.png`. */
+    /** `DialogPreferenceCards` — a 2-column grid of theme previews drawn from each theme's card sheet. */
     pickCardTheme() {
         const current = this.prefs.getSavedCardTheme();
         const grid = el('div', 'preview-grid');
-        for (let theme = 1; theme <= 10; theme++) {
+        for (let theme = 1; theme <= NUM_CARD_THEMES; theme++) {
+            const label = CARD_THEME_NAMES[theme] ?? `Theme ${theme}`;
             const cell = button('preview-cell', '', () => {
                 this.prefs.saveCardTheme(theme);
                 this.afterChange(false);
             });
+            cell.setAttribute('aria-label', label);
+            cell.title = label;
             if (theme === current) {
                 cell.classList.add('is-selected');
             }
@@ -707,32 +695,45 @@ export class SettingsScreen {
         });
     }
     drawThemePreview(canvas, theme) {
-        const image = this.bitmaps.get('card_previews');
-        const ctx = canvas.getContext('2d');
-        if (!image || !ctx) {
-            return;
+        const file = cardSheetFile(theme);
+        const paint = (image) => {
+            const ctx = canvas.getContext('2d');
+            if (!image || !ctx) {
+                return;
+            }
+            const rect = canvas.getBoundingClientRect();
+            const w = Math.max(1, rect.width || 110);
+            const h = Math.max(1, rect.height || 165);
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+            ctx.scale(dpr, dpr);
+            const cell = this.bitmaps.getCardFrontCell(theme, 12, 1);
+            ctx.drawImage(image, cell.sx, cell.sy, cell.sw, cell.sh, 0, 0, w, h);
+        };
+        const cached = this.bitmaps.get(file);
+        if (cached) {
+            paint(cached);
         }
-        const rect = canvas.getBoundingClientRect();
-        const w = Math.max(1, rect.width || 110);
-        const h = Math.max(1, rect.height || 165);
-        const dpr = window.devicePixelRatio || 1;
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
-        ctx.scale(dpr, dpr);
-        const cell = this.bitmaps.getCardPreview2Cell(theme - 1, 0);
-        ctx.drawImage(image, cell.sx, cell.sy, cell.sw, cell.sh, 0, 0, w, h);
+        else if (typeof this.bitmaps.load === 'function') {
+            this.bitmaps.load(file).then(paint).catch(() => { /* uncached while offline */ });
+        }
     }
     /** `DialogPreferenceCardBackground` — 10 backs x 4 colour rows. */
     pickCardBackground() {
+        const names = [strings.blue, strings.red, strings.green, strings.yellow];
         const build = (background, color) => {
             const body = el('div');
             const grid = el('div', 'preview-grid');
-            for (let i = 0; i < 10; i++) {
+            for (let i = 0; i < NUM_CARD_BACKGROUNDS; i++) {
                 const cell = button('preview-cell', '', () => {
                     this.prefs.saveCardBackground(i);
                     this.prefs.saveCardBackgroundColor(color);
                     this.afterChange(false);
                 });
+                const label = `${strings.settings_cards_back} #${i + 1} (${names[color] ?? ''})`;
+                cell.setAttribute('aria-label', label);
+                cell.title = label;
                 if (i === background) {
                     cell.classList.add('is-selected');
                 }
@@ -742,12 +743,13 @@ export class SettingsScreen {
                 this.drawBackPreview(canvas, i, color);
             }
             const colors = el('div', 'pill-row');
-            const names = [strings.blue, strings.red, strings.green, strings.yellow];
             for (let i = 0; i < 4; i++) {
                 colors.appendChild(button(i === color ? 'pill-choice is-selected' : 'pill-choice', names[i], () => {
+                    this.prefs.saveCardBackgroundColor(i);
+                    this.afterChange(false);
                     openPillDialog({
                         title: strings.settings_cards_back,
-                        header: build(background, i),
+                        header: build(this.prefs.getSavedCardBackground(), i),
                         options: [],
                         cancelLabel: strings.game_cancel,
                     });

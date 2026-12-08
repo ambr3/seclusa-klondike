@@ -2,24 +2,49 @@
  * Menu for a standalone Seclusa game.
  *
  * The collection launcher used to own Theme, Sound, How to play, About and
- * Fullscreen. This file is that menu for one game. Copy text comes from
- * stand-help.js (window.STAND_COPY). Preferences stay on the same ssc. keys
- * the games already read, and a storage event is dispatched in this document
- * so a game that only listens for other-tab writes still hears the change.
+ * Fullscreen. This file is that menu for one game. Preferences stay on the
+ * same ssc. keys the games already read, and a storage event is dispatched in
+ * this document so a game that only listens for other-tab writes still hears
+ * the change.
  */
 (function () {
     "use strict";
 
-    var copy = window.STAND_COPY || {};
-    var KEY_SOUND = "ssc.pref_key_sound_enabled";
+    var copy = {
+        corner: "right",
+        sounds: [
+            { label: "Sounds", key: "ssc.game.Klondike.pref_key_sound_enabled", legacyKey: "ssc.pref_key_sound_enabled" },
+            { label: "Winning sound", key: "ssc.game.Klondike.pref_key_sound_win_enabled", legacyKey: "ssc.pref_key_sound_win_enabled", follow: "ssc.game.Klondike.pref_key_sound_enabled", followLegacy: "ssc.pref_key_sound_enabled" }
+        ],
+        rules: [
+            "Deal all 52 cards into seven columns, then build the four foundations up by suit from Ace to King.",
+            "Only a King, or a column headed by a King, may go on an empty column.",
+            "Build down in alternating colours on the tableau, and up in suit on the foundations.",
+            "The stock deals one card at a time. The waste recycles until the stock runs out.",
+            "You win when every card is on a foundation.",
+            "Hint opens a move hint or the full rules. Settings holds sound, card backs and the rest."
+        ],
+        about: [
+            "Simple Solitaire Collection - https://github.com/TobiasBielefeld/Simple-Solitaire - Copyright 2016 - Tobias Bielefeld - tobias.bielefeld@gmail.com - Licensed under GPLv3+ https://www.gnu.org/licenses/gpl-3.0",
+            "Modified to run Klondike in the browser, with no ads and no tracking. Games and settings stay on this device."
+        ]
+    };
+    var KEY_SOUND = "ssc.game.Klondike.pref_key_sound_enabled";
+    var KEY_SOUND_LEGACY = "ssc.pref_key_sound_enabled";
     var KEY_NIGHT = "ssc.pref_key_night_mode";
-    var KEY_FULL = "ssc.pref_key_full_page";
+    var KEY_FULL = "ssc.game.Klondike.pref_key_full_page";
+    var KEY_FULL_LEGACY = "ssc.pref_key_full_page";
     var NIGHTS = ["system", "light", "dark"];
 
-    function read(key, fallback) {
+    function read(key, fallback, legacyKey) {
         try {
             var value = localStorage.getItem(key);
-            return value === null ? fallback : value;
+            if (value !== null) return value;
+            if (legacyKey) {
+                var legacy = localStorage.getItem(legacyKey);
+                if (legacy !== null) return legacy;
+            }
+            return fallback;
         } catch (err) {
             return fallback;
         }
@@ -40,7 +65,7 @@
         } catch (err) {
             /* older browsers */
         }
-        if (window.SeclusaGameTheme && typeof window.SeclusaGameTheme.apply === "function") {
+        if (key === KEY_NIGHT && window.SeclusaGameTheme && typeof window.SeclusaGameTheme.apply === "function") {
             window.SeclusaGameTheme.apply();
         }
     }
@@ -65,7 +90,7 @@
     var fullTab = null;
 
     function fullPageOn() {
-        return read(KEY_FULL, "false") === "true";
+        return read(KEY_FULL, "false", KEY_FULL_LEGACY) === "true";
     }
 
     function applyFullPage(on) {
@@ -121,11 +146,12 @@
         sheet.appendChild(el("h2", null, "Sounds"));
         var soundItems = Array.isArray(copy.sounds) && copy.sounds.length
             ? copy.sounds
-            : [{ label: "Sounds", key: KEY_SOUND }];
+            : [{ label: "Sounds", key: KEY_SOUND, legacyKey: KEY_SOUND_LEGACY }];
         soundItems.forEach(function (item) {
-            if (!item || typeof item.key !== "string" || item.key.indexOf("ssc.pref_key_") !== 0) return;
-            if (item.follow && read(item.follow, "true") === "false") return;
-            var on = read(item.key, "true") !== "false";
+            if (!item || typeof item.key !== "string") return;
+            if (item.key.indexOf("ssc.game.Klondike.pref_key_") !== 0 && item.key.indexOf("ssc.pref_key_") !== 0) return;
+            if (item.follow && read(item.follow, "true", item.followLegacy) === "false") return;
+            var on = read(item.key, "true", item.legacyKey) !== "false";
             var label = item.label || "Sound";
             var row = el("div", "stand-row");
             row.appendChild(choice(on ? label + " on" : label + " off", on, function () {

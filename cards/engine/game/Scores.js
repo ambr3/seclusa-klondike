@@ -161,8 +161,7 @@ export class Scores {
         return this.savedRecentScores[i][j];
     }
     output() {
-        const dollar = shared.currentGame.isPointsInDollar() ? '$' : '';
-        this.callback(this.score, dollar);
+        this.callback(this.score);
     }
     setTotalTimePlayed(time) {
         shared.prefs.saveTotalTimePlayed(shared.prefs.getSavedTotalTimePlayed() + time);

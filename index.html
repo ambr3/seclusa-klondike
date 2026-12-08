@@ -10,8 +10,7 @@
         X-Frame-Options: SAMEORIGIN so the launcher can frame this page. It does not
         send frame-ancestors. GitHub Pages sends neither.
     -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; font-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests">
-    <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), clipboard-read=(), usb=(), midi=(), serial=(), display-capture=(), accelerometer=(), gyroscope=(), magnetometer=(), idle-detection=(), screen-wake-lock=(), browsing-topics=(), interest-cohort=()">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; font-src 'none'; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests">
     <meta name="robots" content="noindex, nofollow">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="referrer" content="no-referrer">
@@ -42,7 +41,7 @@
         in the launcher — or in another game — lands here without a reload.
     -->
     <script src="theme-game.js"></script>
-    <meta name="version" content="0.2.7">
+    <meta name="version" content="0.2.8">
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="stand.css">
 </head>
@@ -72,7 +71,6 @@
     </footer>
 
     <script type="module" src="main.js"></script>
-    <script src="stand-help.js"></script>
     <script src="stand.js"></script>
 </body>
 </html>

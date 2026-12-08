@@ -28,16 +28,12 @@ import { Card } from './Card.js';
 import { Sounds } from './Sounds.js';
 export var testMode;
 (function (testMode) {
-    testMode[testMode["SAME_COLOR"] = 0] = "SAME_COLOR";
     testMode[testMode["ALTERNATING_COLOR"] = 1] = "ALTERNATING_COLOR";
-    testMode[testMode["DOESNT_MATTER"] = 2] = "DOESNT_MATTER";
     testMode[testMode["SAME_FAMILY"] = 3] = "SAME_FAMILY";
 })(testMode || (testMode = {}));
 export var testMode2;
 (function (testMode2) {
     testMode2[testMode2["SAME_VALUE_AND_COLOR"] = 0] = "SAME_VALUE_AND_COLOR";
-    testMode2[testMode2["SAME_VALUE_AND_FAMILY"] = 1] = "SAME_VALUE_AND_FAMILY";
-    testMode2[testMode2["SAME_VALUE"] = 2] = "SAME_VALUE";
 })(testMode2 || (testMode2 = {}));
 export var testMode3;
 (function (testMode3) {
@@ -62,7 +58,6 @@ export class Game {
     recycleCounter = 0;
     totalRecycles = 0;
     bonusEnabled = true;
-    pointsInDollar = false;
     hideRecycleCounterFlag = false;
     hintCosts = 25;
     undoCosts = 25;
@@ -70,21 +65,8 @@ export class Game {
     // ---------------------------------------------------------------- lifecycle
     dealNewGame() {
         this.dealCards();
-        this.load();
     }
     // -------------------------------------------------------------- overridable
-    /** Called from onPause() of the game manager. */
-    save() {
-        /* nothing by default */
-    }
-    /** Gets executed when a game starts. */
-    load() {
-        /* nothing by default */
-    }
-    /** Gets executed after an undo movement. */
-    afterUndo() {
-        /* nothing by default */
-    }
     /** Does stuff on game reset. */
     reset() {
         if (this.recyclesPrefKey) {
@@ -106,24 +88,13 @@ export class Game {
     autoCompleteStartTest() {
         return false;
     }
-    /** First phase of the autocomplete (waits for animations to end). */
-    autoCompletePhaseOne() {
-        return null;
-    }
-    /** Second phase of the autocomplete (does not wait, accelerates). */
+    /** Moves the next playable card onto its foundation during autocomplete. */
     autoCompletePhaseTwo() {
         return null;
-    }
-    saveRecentScore() {
-        return false;
     }
     /** Return false to break `addNewScore()` so high scores are not saved. */
     processScore(_currentScore) {
         return true;
-    }
-    /** Called when starting a new game, or when a game is won. */
-    onGameEnd() {
-        /* nothing by default */
     }
     /** Tests if the main stack got touched. */
     testIfMainStackTouched(X, Y) {
@@ -320,12 +291,6 @@ export class Game {
             if (mode === testMode2.SAME_VALUE_AND_COLOR) {
                 return cardBelow.getValue() === otherTop.getValue() && cardBelow.getColor() % 2 === otherTop.getColor() % 2;
             }
-            else if (mode === testMode2.SAME_VALUE_AND_FAMILY) {
-                return cardBelow.getValue() === otherTop.getValue() && cardBelow.getColor() === otherTop.getColor();
-            }
-            else if (mode === testMode2.SAME_VALUE) {
-                return cardBelow.getValue() === otherTop.getValue();
-            }
         }
         return false;
     }
@@ -335,12 +300,8 @@ export class Game {
             stack.setSpacingMaxToLayout(layout.width, layout.height);
         }
     }
-    /** Little overload so `wrap` does not have to be specified (defaults to false). */
+    /** Port of `Game.canCardBePlaced(...)` for Klondike's tableau & foundation rules. */
     canCardBePlaced(stack, card, mode, direction) {
-        return this.canCardBePlacedWithWrap(stack, card, mode, direction, false);
-    }
-    /** Port of `Game.canCardBePlaced(..., boolean wrap)`. */
-    canCardBePlacedWithWrap(stack, card, mode, direction, wrap) {
         if (stack.isEmpty()) {
             return true;
         }
@@ -348,31 +309,13 @@ export class Game {
         const topCardValue = stack.getTopCard().getValue();
         const cardColor = card.getColor();
         const cardValue = card.getValue();
-        if (direction === testMode3.DESCENDING) {
-            switch (mode) {
-                case testMode.SAME_COLOR:
-                    return topCardColor % 2 === cardColor % 2 && (topCardValue === cardValue + 1 || (wrap && topCardValue === 1 && cardValue === 13));
-                case testMode.ALTERNATING_COLOR:
-                    return topCardColor % 2 !== cardColor % 2 && (topCardValue === cardValue + 1 || (wrap && topCardValue === 1 && cardValue === 13));
-                case testMode.SAME_FAMILY:
-                    return topCardColor === cardColor && (topCardValue === cardValue + 1 || (wrap && topCardValue === 1 && cardValue === 13));
-                case testMode.DOESNT_MATTER:
-                    return topCardValue === cardValue + 1 || (wrap && topCardValue === 1 && cardValue === 13);
-            }
+        if (direction === testMode3.DESCENDING && mode === testMode.ALTERNATING_COLOR) {
+            return topCardColor % 2 !== cardColor % 2 && topCardValue === cardValue + 1;
         }
-        else {
-            switch (mode) {
-                case testMode.SAME_COLOR:
-                    return topCardColor % 2 === cardColor % 2 && (topCardValue === cardValue - 1 || (wrap && topCardValue === 13 && cardValue === 1));
-                case testMode.ALTERNATING_COLOR:
-                    return topCardColor % 2 !== cardColor % 2 && (topCardValue === cardValue - 1 || (wrap && topCardValue === 13 && cardValue === 1));
-                case testMode.SAME_FAMILY:
-                    return topCardColor === cardColor && (topCardValue === cardValue - 1 || (wrap && topCardValue === 13 && cardValue === 1));
-                case testMode.DOESNT_MATTER:
-                    return topCardValue === cardValue - 1 || (wrap && topCardValue === 13 && cardValue === 1);
-            }
+        if (direction === testMode3.ASCENDING && mode === testMode.SAME_FAMILY) {
+            return topCardColor === cardColor && topCardValue === cardValue - 1;
         }
-        return false; // can't be reached
+        return false;
     }
     // ---------------------------------------------------------------- getters
     getMainStack() {
@@ -392,12 +335,6 @@ export class Game {
     }
     getLastFoundationID() {
         return this.lastFoundationID;
-    }
-    getDiscardStack() {
-        if (this.firstDiscardStackID === -1) {
-            throw new Error('No discard stack specified');
-        }
-        return shared.stacks[this.firstDiscardStackID];
     }
     getDiscardStacks() {
         return this.discardStackIDs.map((id) => {
@@ -446,9 +383,6 @@ export class Game {
     }
     isBonusEnabled() {
         return this.bonusEnabled;
-    }
-    isPointsInDollar() {
-        return this.pointsInDollar;
     }
     getUndoCosts() {
         return this.undoCosts;

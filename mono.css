@@ -1,30 +1,9 @@
 /*
- * Seclusa Games — the monochrome mapping.
+ * Seclusa Klondike — the monochrome mapping.
  *
- * The launcher and the three newer games wear the shared black-and-white palette
- * from theme/seclusa-base.css. Klondike and Pyramid keep the Material 3 colour
- * palettes and are deliberately left alone, so this has to be an opt-in layer
- * rather than a replacement for theme.css.
- *
- * WHY THE PALETTE IS RESTATED HERE UNDER ITS OWN NAMES
- *
- * Blocks and Word Puzzle already use --bg, --text, --accent and --radius as
- * their own local names, aliased onto the Material roles:
- *
- *     --text:   var(--md-sys-color-on-surface);
- *     --accent: var(--md-sys-color-primary);
- *
- * So a mapping that pointed --md-sys-color-on-surface back at --text, the way a
- * literal reading of "use the base theme" suggests, closes a loop:
- * base --text -> role -> game's --text. A circular custom property computes to
- * the guaranteed-invalid value, so --text came back empty, every `color:
- * var(--text)` in those games became invalid, and the pages fell back to
- * inherited black on a near-black background.
- *
- * Hence the --mono- prefix. These names are used by nothing else in the app, so
- * the game's own aliases resolve cleanly onto the roles mapped below.
- * seclusa-base.css is still linked, and still the source these values are taken
- * from — it just is not referenced through the names the games have taken.
+ * Maps Material 3 roles onto the shared black-and-white surface palette from
+ * seclusa-base.css. Uses a --mono- prefix so local aliases never collide with
+ * base tokens.
  */
 
 :root[data-mono][data-theme='light'] {
@@ -88,8 +67,8 @@
   /* A scrim dims what is behind it and has to read the same in both themes. */
   --md-sys-color-scrim: rgba(0, 0, 0, 0.55);
 
-  --theme-game-select-background: var(--mono-accent);
-  --theme-game-select-background-end: var(--mono-accent);
+  --theme-game-select-background: var(--mono-bg);
+  --theme-game-select-background-end: var(--mono-bg);
   --theme-color-drawer-selected: var(--mono-accent-tint);
 }
 
